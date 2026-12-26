@@ -15,7 +15,7 @@ bdi{unicode-bidi:isolate}
 #sheet{position:fixed;z-index:2;inset-inline:0;bottom:0;max-height:78%;overflow:auto;overscroll-behavior:contain;background:var(--paper);border-radius:22px 22px 0 0;padding:20px max(16px,env(safe-area-inset-right,0px)) calc(16px + var(--b)) max(16px,env(safe-area-inset-left,0px));box-shadow:0 -10px 40px #1e120a59;display:grid;gap:14px;align-content:start}
 #sheet.read{max-height:none;top:calc(62px + var(--t));padding-top:12px;align-content:start;gap:12px}
 #sheet.mini{padding-top:12px;gap:10px}
-#say{position:fixed;z-index:2;left:50%;top:calc(66px + var(--t));transform:translateX(-50%);max-width:min(330px,86vw);background:var(--paper);padding:12px 18px;border-radius:18px;font-weight:600;font-size:16px;line-height:1.4;box-shadow:0 8px 26px #1e120a4d;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
+#say{position:fixed;z-index:2;left:50%;top:calc(66px + var(--t));transform:translateX(-50%);width:max-content;max-width:min(330px,86vw);background:var(--paper);padding:12px 18px;border-radius:18px;font-weight:600;font-size:16px;line-height:1.4;box-shadow:0 8px 26px #1e120a4d;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
 #say.on{opacity:1}
 .main{background:var(--red);color:#fff;border-radius:14px;font-weight:700;padding:13px 20px;width:100%;min-height:52px}.main:disabled{background:#c6cde0;color:#4d587f;cursor:default}
 .alt{background:#e6ebf8;border-radius:14px;font-weight:600;padding:11px 16px}
