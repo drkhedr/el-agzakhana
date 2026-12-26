@@ -1,9 +1,10 @@
 // The site's only server code. It answers /api/; everything else is a static file from public/.
 import { reply } from './reply.js';
 export { Feedback } from './feedback.js';
+export { Leaderboard } from './leaderboard.js';
 
 // Path to the storage binding that answers it (see wrangler.jsonc)
-const ROUTES = { '/api/feedback': 'FEEDBACK' };
+const ROUTES = { '/api/feedback': 'FEEDBACK', '/api/board': 'LEADERBOARD', '/api/shift': 'LEADERBOARD', '/api/score': 'LEADERBOARD', '/api/me': 'LEADERBOARD' };
 
 export default {
   async fetch(req, env) {

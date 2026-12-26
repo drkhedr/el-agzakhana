@@ -1,5 +1,8 @@
 import { PRODUCTS, KEEP, same, equals, BAYS, CASES, OTC, QS, CASH, GUIDE, TX, byId, FORMS, strAr, sigText, sigOptions, unitsNeeded, packsNeeded } from './data.js';
 import { drawRx, FONTS, seeded } from './textures.js';
+import { saleValue } from './sales.js';
+import { NAME_MAX, tidyName, nameOk } from './names.js';
+import { ONLINE, SITE, ticket, board, postShift, leaveBoard } from './board.js';
 
 const $ = s => document.querySelector(s), sheet = $('#sheet'), bar = $('#bar'), say = $('#say'), dlg = $('#dlg'), KEY = 'egpharm1';
 let store = {}; try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { }
@@ -20,6 +23,9 @@ const sfx = { tap: () => note(520, 0, .07, .04), door: () => { note(1318, 0, .6)
 addEventListener('pointerdown', () => { try { ac ||= new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch { } }, true);
 
 const talk = (s, ms = 4200) => { say.textContent = s; say.classList.add('on'); clearTimeout(talk.t); talk.t = setTimeout(() => say.classList.remove('on'), ms); };
+// Patients use the player's name. Arabic also changes "doctor" and the verbs, so the player picks the form; until then the lines avoid both
+const nm = () => `\u2068${store.name}\u2069`, drName = () => `${t('dr')} ${nm()}`;
+const line = k => { const [plain, named] = TX.say[k], a = L(); if (!store.name || (a && !store.dr)) return plain[a]; return named[a].replace('{n}', nm()).replace(/\{([^|}]*)\|([^}]*)\}/g, (_, m, f) => store.dr === 'f' ? f : m); };
 const hush = () => say.classList.remove('on');
 const ALL = [...CASES, ...OTC], money = v => `<bdi>${v}</bdi> ${t('egp')}`;
 const cs = () => { const c = ALL.find(c => c.id === G.ids[G.i]); return G.inf?.names[G.i] ? { ...c, name: G.inf.names[G.i] } : c; };
@@ -44,11 +50,24 @@ function insets() {
 }
 addEventListener('resize', () => requestAnimationFrame(insets));
 
+// Shift total: everything sold. Only the right medicine in the right quantity, given safely, counts for the leaderboard
+const sold = () => G.res.reduce((a, r) => a + (r?.pay?.total || 0), 0), counted = () => G.res.reduce((a, r) => a + (r?.sale?.v || 0), 0);
+const soFar = () => `<div class="bill"><div><span>${t('soFar')}</span><b>${money(sold())}</b></div></div>`;
+const sale = (id, safe, lines) => { const v = safe && lines.length ? saleValue(id, lines) : null; return v ? { id, lines, v } : null; };
+const lvKey = () => G.inf ? 'inf' : String(G.lv), lvName = k => k === 'inf' ? t('inf') : pick(TX.levels[k]);
+function totals() {
+  const all = sold(), good = counted(), P = G.post, off = !ONLINE ? `${t('onlySite')} <a href="${SITE}" target="_blank" rel="noopener"><bdi>${SITE.slice(8, -1)}</bdi></a>` : !G.tk ? t('noNet') : '';
+  return `<div class="bill tot"><div><span>${t('shiftT')}</span><b>${money(all)}</b></div>${good < all ? `<div><span>${t('notC')}</span><b>${money(all - good)}</b></div><div><span>${t('forB')}</span><b>${money(good)}</b></div>` : ''}</div>
+    ${P?.ok ? `<div class="note ok" role="status"><b>${t('posted')}</b>${P.rank ? `${t('place')} <bdi>${P.rank}</bdi>, ${esc(lvName(lvKey()))}`.replace(',', lang === 'ar' ? '،' : ',') : t('low')}</div><button class="alt" data-a="board" data-v="${lvKey()}">${t('topPl')}</button>`
+      : !good ? `<p class="note">${t('noCount')}</p>` : off ? `<p class="note">${off}</p>`
+        : `<div class="post"><p>${store.name ? `${t('seen')} <b>${esc(drName())}</b>` : t('needN')}</p>${P?.err ? `<div class="note no" role="alert">${t(P.err)}</div>` : ''}<div class="row"><button class="alt" data-a="name">${t(store.name ? 'chName' : 'addName')}</button>${store.name ? `<button class="main" data-a="post" ${P?.wait ? 'disabled' : ''}>${t(P?.wait ? 'posting' : 'post')}</button>` : ''}</div></div>`}`;
+}
+
 const views = {
   menu() {
     const best = store.best || {};
     show(`<h1 class="logo"><img src="brand/logo-${lang}.svg" class="${lang}" alt="${t('title')}"></h1><p>${t('intro')}</p>${failed ? `<p class="note no">${t('noGl')}</p>` : world ? '' : `<div><small id="ld">${t('loading')}</small><div class="load"><i style="width:${ready * 100}%"></i></div></div>`}
-    <div class="lv">${TX.levels.map((l, i) => `<button data-a="start" data-v="${i}" ${world ? '' : 'disabled'}><b>${pick(l)}</b><i>${pick(TX.levelNotes[i])}</i><em>${best[i] != null ? `${best[i]}%` : t('ready')}</em></button>`).join('')}<button data-a="start" data-v="inf" ${world ? '' : 'disabled'}><b>${t('inf')}</b><i>${t('infNote')}</i><em>${best.inf ? `<bdi>${best.inf}</bdi>` : t('ready')}</em></button></div><button class="lawbar" data-a="law"><b>${t('law')}</b><span>${t('own')}. <u>${t('lawMore')}</u></span></button><nav class="site"><a href="${t('site')}#new" target="_blank" rel="noopener">${t('news')}</a><a href="${t('site')}#feedback" target="_blank" rel="noopener">${t('tell')}</a></nav><small class="dev">${t('dev')} <a href="https://drkhedr.com" target="_blank" rel="noopener"><bdi>drkhedr.com</bdi></a></small><claude-share></claude-share>`);
+    <div class="lv">${TX.levels.map((l, i) => `<button data-a="start" data-v="${i}" ${world ? '' : 'disabled'}><b>${pick(l)}</b><i>${pick(TX.levelNotes[i])}</i><em>${best[i] != null ? `${best[i]}%` : t('ready')}</em></button>`).join('')}<button data-a="start" data-v="inf" ${world ? '' : 'disabled'}><b>${t('inf')}</b><i>${t('infNote')}</i><em>${best.inf ? `<bdi>${best.inf}</bdi>` : t('ready')}</em></button></div><div class="row me"><button class="alt" data-a="name"><small>${t('youAre')}</small><b>${store.name ? esc(drName()) : t('addName')}</b></button><button class="alt" data-a="board"><small>${t('allPl')}</small><b>${t('topPl')}</b></button></div><button class="lawbar" data-a="law"><b>${t('law')}</b><span>${t('own')}. <u>${t('lawMore')}</u></span></button><nav class="site"><a href="${t('site')}#new" target="_blank" rel="noopener">${t('news')}</a><a href="${t('site')}#feedback" target="_blank" rel="noopener">${t('tell')}</a></nav><small class="dev">${t('dev')} <a href="https://drkhedr.com" target="_blank" rel="noopener"><bdi>drkhedr.com</bdi></a></small><claude-share></claude-share>`);
   },
   meet() {
     const c = cs(), o = !!c.say; show(`<div class="head"><div><h2>${esc(pick(c.name))}</h2><small>${o ? t('noRx') : `${c.ag ? pick(c.ag) : `${c.age} ${t('yrs')}`}، ${esc(pick(c.dx))}`}</small></div></div><button class="main" data-a="${o ? 'ask' : 'read'}">${t(o ? 'askBtn' : 'take')}</button>`.replace('،', lang === 'ar' ? '،' : ','), 'card');
@@ -111,11 +130,11 @@ const views = {
     const P = res.pay, paid = P ? `<div class="sc"><h2>${t('payB')}</h2>${row(P.ok[0], 'pTot', money(P.total), money(P.first))}${row(P.ok[1], 'pChg', money(P.cash - P.total), money(P.gave))}<small>${t('priceNote')}</small></div>` : '';
     if (c.say) { const miss = c.must.filter(i => !res.asked.includes(i)), dec = d => t(d === 'otc' ? 'recommend' : d), g = res.g && byId[res.g], why = g && !res.ok[2] && c.no?.[g.id];
       return show(`<div class="head"><h2>${t(res.safe ? pts === 100 ? 'perfect' : 'ok' : 'badOtc')}</h2><span class="pts"><bdi>${pts}%</bdi></span></div><div class="sc">${miss.length ? `<div class="r">${IC.no}<span>${t('missed')}: <strong>${miss.map(i => esc(pick(QS[i]))).join(' ')}</strong></span></div>` : row(true, 'oAsk', t('allAsked'))}${row(res.ok[1], 'oDec', dec(res.ok[1] ? res.dec : c.refer || 'otc'), dec(res.dec))}${g ? row(res.ok[2], 'oProd', res.ok[2] ? pname(g) : c.ok ? c.ok.map(i => pname(byId[i])).join(lang === 'ar' ? ' أو ' : ' or ') : '', pname(g)) : ''}${res.adv != null ? row(res.ok[3], 'oAdv', esc(pick(c.adv[0])), esc(pick(c.adv[res.adv]))) : ''}</div>
-        ${g && !res.ok[2] ? `<p class="note no">${esc(why ? pick(why) : t('unsuit'))}</p>` : ''}<p class="note">${esc(pick(c.t))}</p>${paid}<button class="main" data-a="next">${t(G.inf ? 'next' : G.i + 1 < G.ids.length ? 'nextP' : 'finish')}</button>`); }
+        ${g && !res.ok[2] ? `<p class="note no">${esc(why ? pick(why) : t('unsuit'))}</p>` : ''}<p class="note">${esc(pick(c.t))}</p>${paid}${soFar()}<button class="main" data-a="next">${t(G.inf ? 'next' : G.i + 1 < G.ids.length ? 'nextP' : 'finish')}</button>`); }
     show(`<div class="head"><h2>${t(res.safe ? pts === 100 ? 'perfect' : 'ok' : 'bad')}</h2><span class="pts"><bdi>${pts}%</bdi></span></div>
       ${c.it.map((it, i) => { const p = byId[it.p], m = res.items[i], g = byId[m.g.id], sub = m.out && byId[m.want], line = (ok, k, good, bad, sh) => `<div class="${ok ? 'g' : 'r'}">${ok ? IC.ok : IC.no}<span>${t(k)}: ${ok ? `<strong>${good}</strong>` : `<strong>${bad}</strong>، ${t('should')} <strong>${good}</strong>`.replace('،', lang === 'ar' ? '،' : ',')}</span></div>`;
         const u = unitsNeeded(it.sig), un = p.f === 'susp' ? 'مل' : p.f === 'c' ? 'كبسولة' : 'قرص', uu = lang === 'ar' ? un : p.f === 'susp' ? 'ml' : FORMS[p.f].en;
-        return `<div class="sc"><h2>${pname(p)}</h2>${line(m.ok[0], 'sName', ltr(p.b), ltr(m.sc[0].slice(1)))}${line(m.ok[1], 'sStr', it.call ? t('callDr') : ltr(str(p.s)), m.sc[1] === 'call' ? t('callDr') : ltr(str(m.sc[1])))}${line(m.ok[2], 'sSig', esc(sigText(it.sig, lang)), esc(sigText(m.sig, lang)))}${line(m.ok[3], 'sProd', m.keep ? t('aside') : pname(sub || p), g ? pname(g) : t('aside'))}${m.out ? `<p class="note ${m.ok[3] ? 'ok' : 'no'}"><b>${pname(p)} ${t('wasOut')}</b>${m.keep ? esc(pick(KEEP[p.id])) : m.ok[3] ? `${pname(g)} ${t('eqOk')}` : t('eqNo')}</p>` : m.swap ? `<p class="note">${t('inStock')}</p>` : ''}${m.ok[3] && g ? line(m.ok[4], 'sQty', `${m.need} (${u} ${uu})`, `${m.g.q}`) : ''}<p class="note">${esc(it.t[lang])}</p></div>`; }).join('')}${paid}
+        return `<div class="sc"><h2>${pname(p)}</h2>${line(m.ok[0], 'sName', ltr(p.b), ltr(m.sc[0].slice(1)))}${line(m.ok[1], 'sStr', it.call ? t('callDr') : ltr(str(p.s)), m.sc[1] === 'call' ? t('callDr') : ltr(str(m.sc[1])))}${line(m.ok[2], 'sSig', esc(sigText(it.sig, lang)), esc(sigText(m.sig, lang)))}${line(m.ok[3], 'sProd', m.keep ? t('aside') : pname(sub || p), g ? pname(g) : t('aside'))}${m.out ? `<p class="note ${m.ok[3] ? 'ok' : 'no'}"><b>${pname(p)} ${t('wasOut')}</b>${m.keep ? esc(pick(KEEP[p.id])) : m.ok[3] ? `${pname(g)} ${t('eqOk')}` : t('eqNo')}</p>` : m.swap ? `<p class="note">${t('inStock')}</p>` : ''}${m.ok[3] && g ? line(m.ok[4], 'sQty', `${m.need} (${u} ${uu})`, `${m.g.q}`) : ''}<p class="note">${esc(it.t[lang])}</p></div>`; }).join('')}${paid}${soFar()}
       <div class="row"><button class="alt" data-a="rx">${t('viewRx')}</button><button class="main" data-a="next">${t(G.inf ? 'next' : G.i + 1 < G.ids.length ? 'nextP' : 'finish')}</button></div>`);
   },
   quiet() {
@@ -137,7 +156,7 @@ const views = {
   end() {
     const inf = G.inf; G.res = G.res.filter(Boolean); const all = G.res.flatMap(r => r.items), sc = Math.round(G.res.reduce((a, r) => a + r.pts, 0) / G.res.length), sk = ['sName', 'sStr', 'sSig', 'sProd', 'sQty'].map((k, i) => [k, Math.round(all.filter(m => m.ok[i]).length / all.length * 100)]).filter(() => all.length), ot = G.res.filter(r => r.otc), pays = G.res.filter(r => r.pay), om = [...new Map(ot.filter(r => r.pts < 100).map(r => [r.id, r])).values()].slice(-8),
       _ = (ot.length && sk.push(['otcB', Math.round(ot.reduce((a, r) => a + r.pts, 0) / ot.length)]), pays.length && sk.push(['payB', Math.round(pays.reduce((a, r) => a + r.pay.ok.filter(Boolean).length * 50, 0) / pays.length)])), miss = [...new Map(all.filter(m => m.ok.includes(false)).map(m => [m.t, m])).values()].slice(-8);
-    show(`<div class="head"><h2>${t('done')}</h2><span class="pts"><bdi>${sc}%</bdi></span></div>${inf ? `<div class="bill">${[['sServed', G.res.length], ['sSafe', G.res.filter(r => r.safe).length], ['sLost', inf.lost], ['sTask', inf.done], ['sTime', Math.max(1, Math.round(inf.t / 60))]].map(([k, v]) => `<div><span>${t(k)}</span><b><bdi>${v}</bdi></b></div>`).join('')}</div>${store.best?.inf ? `<small>${t('bestIs')}: <bdi>${store.best.inf}</bdi></small>` : ''}` : ''}<div class="bars">${sk.map(([k, v]) => `<div><span>${t(k)}</span><b><bdi>${v}%</bdi></b><u><i style="width:${v}%"></i></u></div>`).join('')}</div>
+    show(`<div class="head"><h2>${t('done')}</h2><span class="pts"><bdi>${sc}%</bdi></span></div>${inf ? `<div class="bill">${[['sServed', G.res.length], ['sSafe', G.res.filter(r => r.safe).length], ['sLost', inf.lost], ['sTask', inf.done], ['sTime', Math.max(1, Math.round(inf.t / 60))]].map(([k, v]) => `<div><span>${t(k)}</span><b><bdi>${v}</bdi></b></div>`).join('')}</div>${store.best?.inf ? `<small>${t('bestIs')}: <bdi>${store.best.inf}</bdi></small>` : ''}` : ''}<div class="bars">${sk.map(([k, v]) => `<div><span>${t(k)}</span><b><bdi>${v}%</bdi></b><u><i style="width:${v}%"></i></u></div>`).join('')}</div>${totals()}
       ${miss.length + om.length ? `<h2>${t('review')}</h2>${om.map(r => { const c = OTC.find(o => o.id === r.id); return `<p class="note"><b>${esc(pick(c.say))}</b>${esc(pick(c.t))}</p>`; }).join('')}${miss.map(m => `<p class="note"><b>${pname(byId[m.p])}</b>${esc(CASES.flatMap(c => c.it).find(i => i.t.en === m.t).t[lang])}</p>`).join('')}` : `<p>${t('none')}</p>`}
       <div class="row"><button class="alt" data-a="home">${t('menu')}</button><button class="main" data-a="start" data-v="${inf ? 'inf' : G.lv}">${t('again')}</button></div>`);
   },
@@ -146,7 +165,34 @@ const draw = () => views[scene]();
 const to = s => { scene = s; draw(); };
 
 function open(html, cls = '') { dlg.className = cls; dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
+// A random number kept in this browser marks which leaderboard entry is the player's
+const pid = () => { if (!store.pid) { store.pid = crypto.randomUUID(); save(); } return store.pid; };
+function nameForm(next) {
+  nameForm.next = next; const f = store.dr;
+  open(`<form class="nf"><h2 id="nft">${t('nameT')}</h2><label><span>${t('nameL')}</span><input name="n" dir="auto" maxlength="${NAME_MAX + 8}" autocomplete="nickname" enterkeyhint="done" value="${esc(store.name || '')}"></label>
+    <fieldset><legend>${t('nameG')}</legend>${[['m', 'دكتور'], ['f', 'دكتورة']].map(([v, l]) => `<label><input type="radio" name="g" value="${v}" ${f === v ? 'checked' : ''}><b lang="ar">${l}</b></label>`).join('')}</fieldset>
+    <div class="note no" role="alert" hidden></div><small>${t('nameNote')}</small><button class="main">${t(next != null ? 'saveGo' : 'save')}</button>${next != null ? `<button type="button" class="alt" data-a="noName">${t('noName')}</button>` : `<button type="button" class="alt" data-a="close">${t('close')}</button>`}</form>`, 'name');
+}
+document.addEventListener('submit', e => {
+  if (!e.target.matches('.nf')) return; e.preventDefault(); const f = e.target, raw = f.n.value.trim(), n = tidyName(raw), next = nameForm.next, no = k => { const m = f.querySelector('.note'); m.textContent = t(k); m.hidden = false; };
+  if (raw && !nameOk(n)) return no('badName'); if (n && lang === 'ar' && !f.g.value) return no('pickG');
+  store.name = n; store.dr = f.g.value || store.dr; store.nameAsked = 1; save(); if (G?.post?.err) G.post = null; dlg.close(); if (next != null) act.start(next); else if (scene === 'menu' || scene === 'end') { const y = sheet.scrollTop; draw(); sheet.scrollTop = y; }
+});
+// Top players: one list for each level, because their totals cannot be compared
+async function showBoard(lv) {
+  showBoard.lv = lv; const failedLeave = showBoard.err; showBoard.err = 0;
+  const page = html => open(`<h2>${t('topPl')}</h2><div class="seg" role="group">${['0', '1', '2', 'inf'].map(k => `<button data-a="board" data-v="${k}" aria-pressed="${k === lv}">${esc(lvName(k))}</button>`).join('')}</div>${html}<small>${t('rule')}</small><button class="main" data-a="close">${t('close')}</button>`, 'board');
+  if (!ONLINE) return page(`<p class="note">${t('onlySite')} <a href="${SITE}" target="_blank" rel="noopener"><bdi>${SITE.slice(8, -1)}</bdi></a></p>`);
+  page(`<p class="note" role="status">${t('wait')}</p>`); const call = showBoard.n = (showBoard.n || 0) + 1; let html;
+  try {
+    const d = await board(lv, store.pid), row = (i, r, me) => `<li class="${me ? 'on' : ''}"><i><bdi>${i}</bdi></i><span><bdi>${t('dr')} ${esc(r.name)}</bdi>${me ? ` <small>${t('you')}</small>` : ''}</span><b>${money(+r.v)}</b></li>`;
+    html = d.top.length ? `<ol class="top">${d.top.map((r, i) => row(i + 1, r, r.me)).join('')}${d.mine && d.mine.rank > d.top.length ? row(d.mine.rank, { name: store.name, v: d.mine.v }, true) : ''}</ol>${d.mine ? `<button class="alt" data-a="leave">${t('leave')}</button>` : ''}` : `<p class="note">${t('empty')}</p>`;
+    if (failedLeave) html = `<p class="note no" role="alert">${t('noBoard')}</p>${html}`;
+  } catch { html = `<p class="note no" role="alert">${t('noBoard')}</p><button class="alt" data-a="board" data-v="${lv}">${t('retry')}</button>`; }
+  if (dlg.open && dlg.className === 'board' && call === showBoard.n) page(html);
+}
 async function begin(near = false) {
+  const shiftG = G; if (ONLINE && !G.tk) ticket().then(k => { shiftG.tk = k; if (G === shiftG && scene === 'end') draw(); }, () => { });
   const c = cs(), r = seeded(c.id + G.i + 'o'); held = null; world.drop(); world.setTray([]); world.setCash([]); world.setOut(G.inf ? G.inf.outs : [G.out?.[c.id]].filter(Boolean)); if (G.inf) G.lv = Math.max(1, c.lv); hush();
   if (c.say) { rxCanvas = null; G.s = { k: 0, asked: [], given: [null], order: shuffle([0, 1, 2], r) }; } else {
   G.s = { k: 0, msg: null, read: c.it.map(() => ({ sc: [] })), given: c.it.map(() => null), opts: c.it.map(it => ({ name: shuffle([byId[it.p].b, ...it.names], r), str: it.st.slice().sort((a, b) => parseFloat(a) - parseFloat(b)), sig: sigOptions(it.sig, it.qd) })) };
@@ -154,7 +200,7 @@ async function begin(near = false) {
   G.s.opts.forEach(o => { const order = shuffle([0, 1, 2, 3], r); o.true = order.indexOf(0); o.sig = order.map(i => o.sig[i]); });
   rxCanvas = drawRx(c, Math.min(2, (devicePixelRatio || 1) * .9 + .3)); }
   scene = 'meet'; draw(); world.front(1000); sfx.door();
-  const me = G; await world.enter(kindOf(c), rxCanvas, near); if (G === me && !G.inf) { const n = ALL.find(x => x.id === G.ids[G.i + 1]); if (n) world.ready(kindOf(n)); } if (G === me && scene === 'meet') talk(c.say ? pick(c.say) : pick(c.who === 'mother' ? TX.helloChild : TX.hello[G.i % 3]));
+  const me = G; await world.enter(kindOf(c), rxCanvas, near); if (G === me && !G.inf) { const n = ALL.find(x => x.id === G.ids[G.i + 1]); if (n) world.ready(kindOf(n)); } if (G === me && scene === 'meet') talk(c.say ? `${line('please')}${pick(c.say)}` : line(c.who === 'mother' ? 'child' : `hello${G.i % 3}`));
 }
 // Trainee: five prescriptions. Higher levels: three prescriptions and two patients without one
 const shift = lv => { const some = (list, n) => { const a = shuffle(list.filter(c => c.lv === lv)), f = a.find(c => canOut(c).length); return (f ? [f, ...a.filter(c => c !== f)] : a).slice(0, n).map(c => c.id); }; return lv ? shuffle([...some(CASES, 3), ...some(OTC, 2)]) : shuffle(some(CASES, 5)); };
@@ -212,14 +258,14 @@ const settle = () => cs().say ? finishOtc() : finish(), bill = () => { const p =
 function finishOtc() {
   const c = cs(), s = G.s, P = bill(), g = s.given[0]?.id, dec = s.dec, hit = c.must.filter(i => s.asked.includes(i)).length / c.must.length, right = c.refer ? dec === c.refer || dec === c.also : dec === 'otc', prod = !c.refer && !!g && c.ok.some(k => k === g || same(byId[k], byId[g])), adv = s.adv === 0;
   const pts = Math.round(c.refer ? hit * 45 + (right ? 55 : 0) : hit * 30 + (right ? 25 : 0) + (prod ? 20 : 0) + (adv ? 10 : 0) + (P ? P.ok[0] * 7 + P.ok[1] * 8 : 0)), safe = c.refer ? right : dec !== 'otc' || (prod && adv);
-  G.res[G.i] = { otc: 1, id: c.id, pts, safe, items: [], asked: s.asked, dec, g, adv: s.adv, ok: [hit === 1, right, prod, adv], pay: P }; done(safe);
+  G.res[G.i] = { sale: sale(c.id, safe && prod, g ? [[g, 1]] : []), otc: 1, id: c.id, pts, safe, items: [], asked: s.asked, dec, g, adv: s.adv, ok: [hit === 1, right, prod, adv], pay: P }; done(safe);
 }
-const done = safe => { hush(); world.setCash([]); world.mood(safe ? 'happy' : 'sad'); (safe ? sfx.good : sfx.bad)(); to('result'); world.front(700); };
+const done = safe => { hush(); world.setCash([]); world.mood(safe ? 'happy' : 'sad'); (safe ? sfx.good : sfx.bad)(); to('result'); world.front(700); if (safe && store.name) talk(line('thanks'), 2600); };
 function finish() {
   const c = cs(), s = G.s, P = bill(), W = [15, 20, 20, 30, 15];
   const items = c.it.map((it, i) => { const p = byId[it.p], r = s.read[i], g = s.given[i], out = isOut(it.p), keep = out && !!KEEP[it.p], eq = !!g.id && same(p, byId[g.id]), hit = keep ? !g.id : out ? eq : g.id === it.p, want = out && !keep ? (eq ? g.id : (equals(it.p).find(p => !isOut(p.id)) || equals(it.p)[0]).id) : it.p, need = packsNeeded(it.sig, byId[want]); return { out, keep, want, swap: !out && eq, p: it.p, t: it.t.en, r, g, need, sc: r.sc, sig: s.opts[i].sig[r.sc[2]], ok: [r.sc[0] === 'x' + p.b, r.sc[1] === (it.call ? 'call' : p.s), r.sc[2] === s.opts[i].true, hit, hit && (!g.id || g.q === need)] }; });
   const pts = Math.round(items.reduce((a, m) => a + m.ok.reduce((x, o, j) => x + (o ? W[j] : 0), 0), 0) / items.length * (P ? .85 : 1) + (P ? P.ok[0] * 7 + P.ok[1] * 8 : 0)), safe = items.every((m, i) => (m.ok[3] || m.swap) && m.ok[2] && (m.ok[1] || !c.it[i].call));
-  G.res[G.i] = { pts, safe, items, pay: P }; done(safe);
+  G.res[G.i] = { pts, safe, items, pay: P, sale: sale(c.id, safe, items.filter(m => m.g.id && m.ok[3] && m.ok[4]).map(m => [m.g.id, m.g.q])) }; done(safe);
 }
 
 function picked(id) {
@@ -227,7 +273,14 @@ function picked(id) {
   if (scene !== 'pick') return; if (isOut(id)) { sfx.bad(); G.s.out = id; return to('out'); } sfx.box(); held = { id, q: 1 }; world.inspect(id); to('hold'); }
 
 const act = {
-  start: v => v === 'inf' ? startInf() : start(+v), serve() { held = null; world.drop(); G.inf.task = null; serve(); }, task: v => task(v), toQuiet() { G.inf.task = null; world.drop(); world.front(900); to('quiet'); },
+  start(v) { if (!store.name && !store.nameAsked) return nameForm(v); v === 'inf' ? startInf() : start(+v); }, name: () => nameForm(), noName() { store.nameAsked = 1; save(); dlg.close(); act.start(nameForm.next); },
+  board: v => showBoard(v || showBoard.lv || '0'), async leave() { try { await leaveBoard(store.pid); if (G?.post) G.post = null; } catch { showBoard.err = 1; } showBoard(showBoard.lv); },
+  async post() {
+    const g = G; if (g.post?.wait) return; g.post = { wait: 1 }; draw();
+    try { const d = await postShift({ ticket: g.tk, player: pid(), name: store.name, lv: lvKey(), sales: g.res.filter(r => r.sale).map(r => [r.sale.id, r.sale.lines]) }); g.post = { ok: 1, rank: d.mine?.rank }; sfx.good(); } catch (e) { g.post = { err: e.message === 'name' ? 'badName' : e.message === 'shift' ? 'refused' : 'noBoard' }; }
+    if (G === g && scene === 'end') { const y = sheet.scrollTop; draw(); sheet.scrollTop = y; }
+  },
+  serve() { held = null; world.drop(); G.inf.task = null; serve(); }, task: v => task(v), toQuiet() { G.inf.task = null; world.drop(); world.front(900); to('quiet'); },
   tAns(v) {
     const f = G.inf, k = f.task, it = k.items[k.i]; v = +v; const want = k.k === 'put' ? byId[it.id].bay : k.k === 'exp' ? it.a : it.q; k.ok = v === want; k.good += k.ok; f.asked++; f.good += k.ok; (k.ok ? sfx.good : sfx.bad)();
     k.msg = k.k === 'put' ? () => { const p = byId[it.id]; return `<b>${k.ok ? t('right') : `${t('goes')}: ${esc(BAYS[p.bay][lang])}`}</b>${t('active')}: ${esc(lang === 'ar' ? p.ga : p.g)}`; } : k.k === 'exp' ? () => `<b>${k.ok ? t('right') : t(['eKeep', 'eFirst', 'eOut'][it.a])}</b>${t(['wKeep', 'wFirst', 'wOut'][it.a])}` : () => `<b>${k.ok ? t('right') : esc(GUIDE[it.q][0])}</b>${esc(GUIDE[it.q][1 + L()])}`;
@@ -254,7 +307,7 @@ const act = {
   total() {
     const p = G.s.pay, v = +p.typed, ok = v === p.total; if (!p.typed) return; if (!p.tries++) { p.first = v; p.ok[0] = ok; } (ok ? sfx.good : sfx.bad)();
     if (!ok && p.tries < 2) { p.typed = ''; p.msg = () => t('again2'); return draw(); }
-    p.step = 1; p.tries = 0; p.msg = ok ? null : () => `${t('real')} <strong>${money(p.total)}</strong>`; world.setCash(p.notes); talk(t('thanks'), 1800); draw();
+    p.step = 1; p.tries = 0; p.msg = ok ? null : () => `${t('real')} <strong>${money(p.total)}</strong>`; world.setCash(p.notes); talk(line('here'), 1800); draw();
   },
   till(v) { const p = G.s.pay; if (p.hand.length < 24) p.hand.push(+v); p.hand.sort((a, b) => b - a); p.msg = null; sfx.tap(); draw(); }, untill(_, el) { G.s.pay.hand.splice(+el.dataset.i, 1); sfx.tap(); draw(); },
   give() { const p = G.s.pay, v = p.hand.reduce((a, b) => a + b, 0), ok = v === p.cash - p.total; if (!p.tries++) { p.gave = v; p.ok[1] = ok; } if (!ok && G.lv === 0 && p.tries < 2) { sfx.bad(); p.hand = []; p.msg = () => `${t('tryA')} ${t('hintC')}`; return draw(); } settle(); },
@@ -275,7 +328,7 @@ addEventListener('keydown', e => {
 });
 
 // A new version reloads the page: keep the shift
-const hot = window.claude?.hot; hot?.snapshot?.(() => ({ G: G && scene !== 'menu' ? { lv: G.lv, i: G.i, ids: G.ids, out: G.out, res: G.res, inf: G.inf && { ...G.inf, task: null, last: null } } : null, end: scene === 'end' }));
+const hot = window.claude?.hot; hot?.snapshot?.(() => ({ G: G && scene !== 'menu' ? { lv: G.lv, i: G.i, ids: G.ids, out: G.out, res: G.res, tk: G.tk, post: G.post?.ok && G.post, inf: G.inf && { ...G.inf, task: null, last: null } } : null, end: scene === 'end' }));
 const kept = new Promise(r => { if (hot?.ready) { hot.ready(d => r(d || {})); setTimeout(() => r({}), 2500); } else r(hot?.data || {}); });
 
 // The learning-only notice covers the game until the player accepts it, and stays one tap away on the menu
