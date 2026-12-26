@@ -11,7 +11,8 @@ function fit(g, text, max, size, weight) {
 }
 
 // Layout of a 512-unit pack texture: front on top, then a strip for the top face, then a strip for the sides.
-export function packSize(p) { return p.f === 'susp' || p.f === 'drops' || p.f === 'syr' ? [.17, .27, .15] : p.f === 'nas' ? [.17, .23, .13] : p.f === 'gel' ? [.36, .13, .11] : p.f === 'sach' ? [.27, .22, .1] : p.f === 'inh' ? [.2, .25, .12] : p.f === 'amp' ? [.3, .19, .12] : p.n >= 100 ? [.34, .23, .15] : p.n <= 5 ? [.27, .18, .07] : [.34, .205, .1]; }
+const SHELF = 1.16;
+export function packSize(p) { return (p.f === 'susp' || p.f === 'drops' || p.f === 'syr' ? [.17, .27, .15] : p.f === 'nas' ? [.17, .23, .13] : p.f === 'gel' ? [.36, .13, .11] : p.f === 'sach' ? [.27, .22, .1] : p.f === 'inh' ? [.2, .25, .12] : p.f === 'amp' ? [.3, .19, .12] : p.n >= 100 ? [.34, .23, .15] : p.n <= 5 ? [.27, .18, .07] : [.34, .205, .1]).map((v, i, a) => v * Math.min(SHELF, .4 / a[0])); }
 export const packUV = p => {
   const [w, h, d] = packSize(p), k = w >= h ? 512 / w : 400 / h;
   return { fw: w * k, fh: h * k, th: Math.min(100, d * k), k };
@@ -23,33 +24,35 @@ export function drawPack(p, scale = 1) {
   g.save(); g.beginPath(); g.rect(0, 0, W, H); g.clip();
   // pattern
   g.fillStyle = p.ink;
-  if (p.pat === 0) { g.beginPath(); g.moveTo(W * .62, 0); g.lineTo(W, 0); g.lineTo(W, H); g.lineTo(W * .78, H); g.closePath(); g.fill(); g.fillStyle = p.acc; g.beginPath(); g.moveTo(W * .56, 0); g.lineTo(W * .62, 0); g.lineTo(W * .78, H); g.lineTo(W * .72, H); g.fill(); }
+  if (p.pat === 0) { g.beginPath(); g.moveTo(W * .8, 0); g.lineTo(W, 0); g.lineTo(W, H); g.lineTo(W * .86, H); g.closePath(); g.fill(); g.fillStyle = p.acc; g.beginPath(); g.moveTo(W * .755, 0); g.lineTo(W * .8, 0); g.lineTo(W * .86, H); g.lineTo(W * .815, H); g.fill(); }
   if (p.pat === 1) { g.fillRect(0, H * .72, W, H * .28); g.fillStyle = p.acc; g.fillRect(0, H * .67, W, H * .05); g.globalAlpha = .13; g.beginPath(); g.arc(W * .92, H * .3, H * .42, 0, 7); g.fill(); g.globalAlpha = 1; }
   if (p.pat === 2) { g.beginPath(); g.moveTo(0, H); g.lineTo(0, H * .78); g.bezierCurveTo(W * .35, H * .55, W * .6, H * 1.02, W, H * .62); g.lineTo(W, H); g.fill(); g.strokeStyle = p.acc; g.lineWidth = H * .045; g.beginPath(); g.moveTo(-9, H * .74); g.bezierCurveTo(W * .35, H * .5, W * .6, H * .98, W + 9, H * .57); g.stroke(); }
   if (p.pat === 3) { g.fillRect(0, 0, W * .07, H); g.fillStyle = p.acc; g.fillRect(W * .07, 0, W * .025, H); for (let i = 0; i < 5; i++) { g.globalAlpha = .18 + i * .12; g.beginPath(); g.arc(W * (.72 + i * .07), H * .9, H * (.3 - i * .035), 0, 7); g.fill(); } g.globalAlpha = 1; }
-  if (p.pat === 4) { g.fillRect(0, 0, W, H * .13); g.fillStyle = p.acc; g.fillRect(0, H * .13, W, H * .045); for (let i = 0; i < 14; i++) { g.globalAlpha = .25; g.save(); g.translate(W * (.55 + (i % 5) * .11), H * (.62 + Math.floor(i / 5) * .16)); g.rotate(.6); g.beginPath(); g.roundRect(-W * .032, -H * .022, W * .064, H * .044, 9); g.fill(); g.restore(); } g.globalAlpha = 1; }
-  // words
-  const x = W * (p.pat === 3 ? .13 : .06), max = W * (p.pat === 0 && !tall ? .6 : .82), u = tall ? W / 330 : H / 320;
-  let y = H * (p.pat === 4 ? .33 : .2) + (tall ? H * .02 : 0);
-  g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.fillStyle = p.ink;
-  fit(g, p.b, max, 66 * u, 800); g.fillText(p.b, x, y + 14 * u);
-  g.direction = 'ltr'; fit(g, p.a, max * .8, 34 * u, 600); g.fillText(p.a, x, y + 56 * u);
-  g.globalAlpha = .85; fit(g, p.g, max, 21 * u, 400); g.fillText(p.g, x, y + 93 * u); g.globalAlpha = 1;
-  // strength plate
-  fit(g, p.s, W * .52, (tall ? 46 : 54) * u, 800);
-  const sw = g.measureText(p.s).width, sy = tall ? H * .66 : H * .8;
-  g.fillStyle = p.acc; g.beginPath(); g.roundRect(x - 6 * u, sy - 50 * u, sw + 28 * u, 66 * u, 10 * u); g.fill();
+  if (p.pat === 4) { g.fillRect(0, 0, W, H * .07); g.fillStyle = p.acc; g.fillRect(0, H * .07, W, H * .03); for (let i = 0; i < 14; i++) { g.globalAlpha = .25; g.save(); g.translate(W * (.55 + (i % 5) * .11), H * (.62 + Math.floor(i / 5) * .16)); g.rotate(.6); g.beginPath(); g.roundRect(-W * .032, -H * .022, W * .064, H * .044, 9); g.fill(); g.restore(); } g.globalAlpha = 1; }
+  // words, as large as the front allows: on a phone the whole front is only about 110 points wide
+  const x = W * (p.pat === 3 ? .125 : .05), max = W * (p.pat === 0 ? .69 : p.pat === 3 ? .84 : .9), u = tall ? W / 270 : H / 308, top = p.pat === 4 ? H * .1 : H * .02, gap = tall ? 1.15 : 1;
+  g.textBaseline = 'alphabetic'; g.textAlign = 'left'; g.direction = 'ltr'; g.fillStyle = p.ink;
+  const big = (tall ? 62 : 84) * u, wide = (s, z) => { g.font = `800 ${z}px ${UI}`; return g.measureText(s).width; }, words = p.b.split(' '), k = Math.ceil(words.length / 2);
+  // A long name goes on two lines instead of shrinking
+  const lines = words.length > 1 && wide(p.b, big) > max * 1.55 ? [words.slice(0, k).join(' '), words.slice(k).join(' ')] : [p.b], z = Math.min(big * (lines.length > 1 ? .68 : 1), ...lines.map(l => big * max / wide(l, big)));
+  let y = top + Math.max(z, lines.length > 1 ? 0 : 58 * u) * .92; g.font = `800 ${z}px ${UI}`;
+  lines.forEach((l, i) => { if (i) y += z * .98; g.fillText(l, x, y); });
+  fit(g, p.a, max, (lines.length > 1 ? 34 : 44) * u, 700); y += (lines.length > 1 ? 40 : 50) * u * gap; g.fillText(p.a, x, y);
+  fit(g, p.g, max, 28 * u, 600); y += (lines.length > 1 ? 32 : 37) * u * gap; g.fillText(p.g, x, y);
+  // strength plate, and the pack size beside it, or under it on tall boxes
+  const pk = `${p.n} ${FORMS[p.f].en}`, [num, unit] = [`${p.n}`, FORMS[p.f].en.split(',')[0]], sz = tall ? 54 : 70; fit(g, p.s, tall ? max : W * (p.pat === 0 ? .7 : .6), sz * u, 800);
+  const sm = g.measureText(p.s), sh = (tall ? 66 : 80) * u, sy = tall ? H * .7 : H * .955 - sh;
+  g.fillStyle = p.acc; g.beginPath(); g.roundRect(x - 6 * u, sy, sm.width + 26 * u, sh, 11 * u); g.fill();
   const lum = parseInt(p.acc.slice(1, 3), 16) * .3 + parseInt(p.acc.slice(3, 5), 16) * .59 + parseInt(p.acc.slice(5, 7), 16) * .11;
-  g.fillStyle = lum > 128 ? '#1c1c1c' : '#fff'; g.fillText(p.s, x + 8 * u, sy);
-  const pk = `${p.n} ${FORMS[p.f].en}`; g.font = `600 ${20 * u}px ${UI}`;
-  const dark = p.pat === 1 || p.pat === 2 || tall && p.pat === 0; g.fillStyle = dark && !tall ? '#fff' : p.ink;
-  if (tall) { g.fillStyle = p.pat === 2 || p.pat === 1 ? '#fff' : p.ink; g.fillText(pk, x, H * .93); }
-  else if (p.pat === 0) { g.fillStyle = '#fff'; g.textAlign = 'right'; g.fillText(`${p.n}`, W * .95, H * .84); g.font = `400 ${15 * u}px ${UI}`; g.fillText(FORMS[p.f].en.split(',')[0], W * .95, H * .92); }
-  else { g.textAlign = 'right'; g.fillText(pk, W * .95, H * .92); }
+  g.fillStyle = lum > 128 ? '#141414' : '#fff'; g.textBaseline = 'middle'; g.fillText(p.s, x + 7 * u, sy + sh * .53); g.textBaseline = 'alphabetic';
+  g.fillStyle = p.pat === 1 || p.pat === 2 ? '#fff' : p.ink;
+  if (tall) { fit(g, pk, max, 28 * u, 700); g.fillText(pk, x, H * .955); }
+  else if (p.pat === 0) { g.textAlign = 'right'; g.fillStyle = '#fff'; fit(g, num, W * .11, 40 * u, 800); g.fillText(num, W * .98, H * .84); fit(g, unit, W * .125, 24 * u, 700); g.fillText(unit, W * .985, H * .93); }
+  else { g.textAlign = 'right'; fit(g, num, W * .25, 44 * u, 800); g.fillText(num, W * .96, H * .85); fit(g, unit, W * .27, 26 * u, 700); g.fillText(unit, W * .96, H * .94); }
   g.restore();
   // top strip and sides
   g.fillStyle = p.ink; g.fillRect(0, H, W, th); g.fillStyle = '#fff'; g.textAlign = 'left'; g.textBaseline = 'middle';
-  fit(g, `${p.b}  ${p.s}`, W * .86, th * .42, 700); g.fillText(`${p.b}  ${p.s}`, W * .07, H + th * .52);
+  fit(g, `${p.b}  ${p.s}`, W * .9, th * .56, 800); g.fillText(`${p.b}  ${p.s}`, W * .05, H + th * .54);
   g.fillStyle = p.bg; g.fillRect(0, H + th, 512, 512); g.fillStyle = p.ink; g.fillRect(0, H + th, 512, 8);
   return c;
 }

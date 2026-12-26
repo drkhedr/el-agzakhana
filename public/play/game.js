@@ -35,13 +35,14 @@ const kindOf = c => c.who === 'man' && c.age > 47 ? 'older' : c.who === 'woman' 
 const isOut = id => G.inf ? G.inf.outs.includes(id) : G.out?.[G.ids[G.i]] === id;
 const shuffle = (a, r = Math.random) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
+const touring = () => scene.startsWith('tour');
 function show(html, cls = '') {
   document.documentElement.lang = lang; document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr'; document.title = t('title');
   sheet.className = cls; sheet.innerHTML = html; sheet.scrollTop = 0; document.body.className = cls === 'read' ? 'rd' : cls === 'card' ? 'fl' : '';
-  bar.innerHTML = `<span${scene === 'menu' ? ' class="tag"' : ''}>${scene === 'menu' ? `<img src="brand/mark.svg" alt=""><bdi>${lang === 'ar' ? 'لعبة صيدلة' : 'Pharmacy game'}</bdi>` : G.inf ? (scene === 'end' ? t('inf') : scene === 'quiet' || scene === 'task' ? t('quiet') : G.inf.rush ? t('rush') : `${t('served')} <bdi>${G.res.filter(Boolean).length}</bdi>`) : scene === 'end' ? pick(TX.levels[G.lv]) : `${t('patient')} ${G.i + 1} ${t('of')} ${G.ids.length}`}</span>`
+  bar.innerHTML = `<span${scene === 'menu' ? ' class="tag"' : ''}>${scene === 'menu' ? `<img src="brand/mark.svg" alt=""><bdi>${lang === 'ar' ? 'لعبة صيدلة' : 'Pharmacy game'}</bdi>` : touring() ? t('tourBar') : G.inf ? (scene === 'end' ? t('inf') : scene === 'quiet' || scene === 'task' ? t('quiet') : G.inf.rush ? t('rush') : `${t('served')} <bdi>${G.res.filter(Boolean).length}</bdi>`) : scene === 'end' ? pick(TX.levels[G.lv]) : `${t('patient')} ${G.i + 1} ${t('of')} ${G.ids.length}`}</span>`
     + `<button data-a="guide" aria-label="${t('guide')}">${IC.book}</button><button data-a="mute" aria-label="${t('sound')}" aria-pressed="${!store.mute}">${store.mute ? IC.mute : IC.snd}</button>`
     + (scene !== 'hold' ? `<button data-a="lang" lang="${lang === 'ar' ? 'en' : 'ar'}">${lang === 'ar' ? 'EN' : 'عربي'}</button>` : '')
-    + (scene !== 'menu' ? `<button data-a="home" aria-label="${t('home')}">${IC.exit}</button>` : '');
+    + (scene !== 'menu' ? `<button data-a="home" aria-label="${t(touring() ? 'tourEnd' : 'home')}">${IC.exit}</button>` : '');
   insets();
 }
 function insets() {
@@ -68,7 +69,20 @@ const views = {
   menu() {
     const best = store.best || {};
     show(`<h1 class="logo"><img src="brand/logo-${lang}.svg" class="${lang}" alt="${t('title')}"></h1><p>${t('intro')}</p>${failed ? `<p class="note no">${t('noGl')}</p>` : world ? '' : `<div><small id="ld">${t('loading')}</small><div class="load"><i style="width:${ready * 100}%"></i></div></div>`}
-    <div class="lv">${TX.levels.map((l, i) => `<button data-a="start" data-v="${i}" ${world ? '' : 'disabled'}><b>${pick(l)}</b><i>${pick(TX.levelNotes[i])}</i><em>${best[i] != null ? `${best[i]}%` : t('ready')}</em></button>`).join('')}<button data-a="start" data-v="inf" ${world ? '' : 'disabled'}><b>${t('inf')}</b><i>${t('infNote')}</i><em>${best.inf ? `<bdi>${best.inf}</bdi>` : t('ready')}</em></button></div><div class="row me"><button class="alt" data-a="name"><small>${t('youAre')}</small><b>${store.name ? esc(drName()) : t('addName')}</b></button><button class="alt" data-a="board"><small>${t('allPl')}</small><b>${t('topPl')}</b></button></div><button class="lawbar" data-a="law"><b>${t('law')}</b><span>${t('own')}. <u>${t('lawMore')}</u></span></button><nav class="site"><a href="${t('site')}#new" target="_blank" rel="noopener">${t('news')}</a><a href="${t('site')}#feedback" target="_blank" rel="noopener">${t('tell')}</a></nav><small class="dev">${t('dev')} <a href="https://drkhedr.com" target="_blank" rel="noopener"><bdi>drkhedr.com</bdi></a></small><claude-share></claude-share>`);
+    <div class="lv">${TX.levels.map((l, i) => `<button data-a="start" data-v="${i}" ${world ? '' : 'disabled'}><b>${pick(l)}</b><i>${pick(TX.levelNotes[i])}</i><em>${best[i] != null ? `${best[i]}%` : t('ready')}</em></button>`).join('')}<button data-a="start" data-v="inf" ${world ? '' : 'disabled'}><b>${t('inf')}</b><i>${t('infNote')}</i><em>${best.inf ? `<bdi>${best.inf}</bdi>` : t('ready')}</em></button><button data-a="tour" class="tour" ${world ? '' : 'disabled'}><b>${t('tour')}</b><i>${t('tourNote')}</i><em>${t('tourGo')}</em></button></div><div class="row me"><button class="alt" data-a="name"><small>${t('youAre')}</small><b>${store.name ? esc(drName()) : t('addName')}</b></button><button class="alt" data-a="board"><small>${t('allPl')}</small><b>${t('topPl')}</b></button></div><button class="lawbar" data-a="law"><b>${t('law')}</b><span>${t('own')}. <u>${t('lawMore')}</u></span></button><nav class="site"><a href="${t('site')}#new" target="_blank" rel="noopener">${t('news')}</a><a href="${t('site')}#feedback" target="_blank" rel="noopener">${t('tell')}</a></nav><small class="dev">${t('dev')} <a href="https://drkhedr.com" target="_blank" rel="noopener"><bdi>drkhedr.com</bdi></a></small><claude-share></claude-share>`);
+  },
+  // Pharmacy tour: no patients, no score
+  tour() { show(`<div><h2>${t('tourT')}</h2><small>${t('tourDo')}</small></div><div class="row"><button class="alt" data-a="find">${t('findMed')}</button><button class="main" data-a="tourBay" data-v="0">${t('toShelf')}</button></div>`, 'mini'); },
+  tourShelf() {
+    const b = world.bay;
+    show(`${shelfNav()}<small>${t('tourTap')} <bdi>${onBayOf(b).length}</bdi> ${t('medsHere')}</small><div class="row"><button class="alt" data-a="tourLook">${t('lookRound')}</button><button class="alt" data-a="find">${t('findMed')}</button></div>`, 'mini');
+  },
+  tourDrug() {
+    const p = byId[tourId], list = onBayOf(p.bay), sib = PRODUCTS.filter(q => q.id !== p.id && q.g === p.g && !same(p, q)), eq = equals(p.id), row = (k, v) => `<div><dt>${t(k)}</dt><dd>${v}</dd></div>`, link = q => `<button data-a="see" data-v="${q.id}">${pname(q)}</button>`;
+    show(`<div class="nav keep"><button data-a="seeNext" data-v="-1" aria-label="${t('prevMed')}">${IC.left}</button><div class="who"><h2>${pname(p)}</h2><small><bdi lang="ar">${esc(p.a)}</bdi></small></div><button data-a="seeNext" data-v="1" aria-label="${t('nextMed')}">${IC.right}</button></div>
+      <dl class="facts">${row('active', `${esc(lang === 'ar' ? p.ga : p.g)}${lang === 'ar' ? `<br>${ltr(p.g)}` : ''}`)}${row('packF', packN(p))}${row('shelf', esc(BAYS[p.bay][lang]))}${row('price', money(p.egp))}</dl>
+      ${eq.length ? `<div class="links"><small>${t('eqs')}</small>${eq.map(link).join('')}</div>` : ''}${sib.length ? `<div class="links"><small>${t('others')}</small>${sib.map(link).join('')}</div>` : ''}${eq.length && KEEP[p.id] ? `<p class="note">${esc(pick(KEEP[p.id]))}</p>` : ''}
+      <button class="main" data-a="tourBack">${t('backShelf')}</button><small>${t('priceNote')} <bdi>${list.indexOf(p) + 1}/${list.length}</bdi></small>`, 'mini drug');
   },
   meet() {
     const c = cs(), o = !!c.say; show(`<div class="head"><div><h2>${esc(pick(c.name))}</h2><small>${o ? t('noRx') : `${c.ag ? pick(c.ag) : `${c.age} ${t('yrs')}`}، ${esc(pick(c.dx))}`}</small></div></div><button class="main" data-a="${o ? 'ask' : 'read'}">${t(o ? 'askBtn' : 'take')}</button>`.replace('،', lang === 'ar' ? '،' : ','), 'card');
@@ -174,6 +188,20 @@ const views = {
 const orderNote = () => G.s.it.filter(it => it.was).map(it => `<div class="note"><b>${t('newOrder')}</b><strong>${pname(byId[it.p])}</strong><br>${esc(sigText(it.sig, lang))}<br><small>${t('instead')} ${pname(byId[it.was])}</small></div>`).join('');
 const draw = () => views[scene]();
 const to = s => { scene = s; draw(); };
+
+// Tour: the medicine being looked at, the medicines of one shelf in shelf order, and a search over all of them
+let tourId = null; const onBayOf = b => PRODUCTS.filter(p => p.bay === b);
+const shelfNav = () => { const b = world.bay; return `<div class="nav keep"><button data-a="bay" data-v="-1" aria-label="${t('prev')}" ${b === 0 ? 'disabled style="opacity:.35"' : ''}>${IC.left}</button><button class="bay" data-a="bays" dir="auto">${BAYS[b][lang]}</button><button data-a="bay" data-v="1" aria-label="${t('nextS')}" ${b === BAYS.length - 1 ? 'disabled style="opacity:.35"' : ''}>${IC.right}</button></div>`; };
+// Arabic is typed with many spellings of the same letters, so compare a simple form
+const plain = s => s.toLowerCase().replace(/[\u064b-\u0652\u0640]/g, '').replace(/[اأإآ]/g, '').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+function find() {
+  open(`<h2 id="fdt">${t('findMed')}</h2><input type="search" id="fd" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" aria-labelledby="fdt" placeholder="${t('findPh')}"><div class="found"></div><button class="main" data-a="close">${t('close')}</button>`, 'find'); found('');
+}
+function found(q) {
+  const w = plain(q).split(/\s+/).filter(Boolean), hit = PRODUCTS.filter(p => { const s = plain(`${p.b} ${p.a} ${p.g} ${p.ga} ${p.s}`); return w.every(x => s.includes(x)); });
+  dlg.querySelector('.found').innerHTML = BAYS.map((b, i) => { const l = hit.filter(p => p.bay === i); return l.length ? `<h3>${esc(b[lang])}</h3>${l.map(p => `<button data-a="see" data-v="${p.id}"><b>${pname(p)}</b><small>${esc(lang === 'ar' ? `${p.a}، ${p.ga}` : p.g)}</small></button>`).join('')}` : ''; }).join('') || `<p class="note" role="status">${t('noMed')}</p>`;
+}
+dlg.addEventListener('input', e => { if (e.target.id === 'fd') found(e.target.value); });
 
 function open(html, cls = '') { dlg.className = cls; dlg.innerHTML = html; if (!dlg.open) dlg.showModal(); }
 // A random number kept in this browser marks which leaderboard entry is the player's
@@ -285,6 +313,7 @@ function finish() {
 }
 
 function picked(id) {
+  if (scene === 'tourShelf') return act.see(id);
   if (scene === 'task' && G.inf.task.k === 'ord') { const k = G.inf.task; if (!isOut(id)) { sfx.tap(); return talk(`${brand(byId[id])}: ${t('stocked')}`, 1500); } if (!k.got.includes(id)) k.got.push(id); sfx.box(); return draw(); }
   if (scene !== 'pick') return; if (isOut(id)) { sfx.bad(); G.s.out = id; return to('out'); } sfx.box(); held = { id, q: 1 }; world.inspect(id); to('hold'); }
 
@@ -334,6 +363,9 @@ const act = {
   nextItem() { G.s.k++; G.s.msg = null; draw(); },
   shelf() { G.s.k = Math.max(0, G.s.given.findIndex(g => !g)); G.s.msg = null; world.shelf(world.bay, 1100); to('pick'); },
   bays() { open(`<h2>${t('bayList')}</h2><div class="opts one" style="margin-top:12px">${BAYS.map((b, i) => `<button data-a="jump" data-v="${i}" ${i === world.bay ? 'class="ok"' : ''}>${esc(b[lang])}</button>`).join('')}</div>`); }, jump(v) { dlg.close(); world.shelf(+v, 700); draw(); },
+  tour() { world.look(true); to('tour'); }, tourLook() { world.look(); to('tour'); }, tourBay(v) { world.shelf(+v, 1100); to('tourShelf'); }, tourBack() { world.drop(); to('tourShelf'); },
+  see(v) { if (dlg.open) dlg.close(); const far = byId[v].bay !== world.bay || scene === 'tour'; tourId = v; sfx.box(); if (far) world.shelf(byId[v].bay, 600); to('tourDrug'); world.inspect(v); },
+  seeNext(v) { const l = onBayOf(byId[tourId].bay); act.see(l[(l.findIndex(p => p.id === tourId) + +v + l.length) % l.length].id); }, find,
   ask() { hush(); to('ask'); }, q1(v) { const s = G.s; s.asked.push(+v); sfx.tap(); draw(); sheet.scrollTop = 0; }, decide() { G.s.decide = true; draw(); }, toAsk() { world.front(900); G.s.decide = true; to('ask'); },
   reco() { G.s.dec = 'otc'; world.shelf(BAYS.length - 1, 1100); to('pick'); }, refer(v) { G.s.dec = v; finishOtc(); }, adv(v) { G.s.adv = +v; sfx.tap(); pay(); },
   key(v) { const p = G.s.pay; p.typed = v === 'c' ? '' : v === 'b' ? p.typed.slice(0, -1) : (p.typed + v).replace(/^0+/, '').slice(0, 5); p.msg = null; sfx.tap(); draw(); },
@@ -357,6 +389,8 @@ addEventListener('keydown', e => {
   if (dlg.open || $('#law').open) return; const z = e.target.closest?.('.paper'); if (z && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); act.zoom(0, z); }
   if ((scene === 'pick' || (scene === 'task' && G.inf.task.k === 'ord')) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) act.bay(e.key === 'ArrowLeft' ? -1 : 1);
   if (scene === 'pay' && G.s.pay.step === 0) { if (/^[0-9]$/.test(e.key)) act.key(e.key); else if (e.key === 'Backspace') act.key('b'); else if (e.key === 'Enter' && !e.target.closest?.('button')) act.total(); }
+  if (scene === 'tourShelf' && /^Arrow(Left|Right)$/.test(e.key)) act.bay(e.key === 'ArrowLeft' ? -1 : 1);
+  if (scene === 'tourDrug') { if (e.key === 'Escape') act.tourBack(); else if (/^Arrow(Left|Right)$/.test(e.key)) act.seeNext(e.key === 'ArrowLeft' ? -1 : 1); }
   if ((scene === 'hold' || scene === 'out') && e.key === 'Escape') act.put(); if (scene === 'read' && /^[1-5]$/.test(e.key)) sheet.querySelectorAll('.opts button')[e.key - 1]?.click();
 });
 
@@ -378,7 +412,7 @@ draw(); if (!store.law) notice();
     const fonts = Promise.race([Promise.all([...FONTS.map(f => document.fonts.load(`40px "${f}"`, /Ruqaa/.test(f) ? 'قرص' : 'Tab')), ...[400, 600, 700, 800].flatMap(w => [document.fonts.load(`${w} 40px Alexandria`, 'Ab'), document.fonts.load(`${w} 40px Alexandria`, 'صيدلية')])]), new Promise(r => setTimeout(r, 6000))]).catch(() => { });
     const { createWorld } = await import('./world.js'); await fonts; progress(.1);
     const q = matchMedia('(pointer:fine)').matches && innerWidth > 820 && !window.__low;
-    world = await createWorld($('#view'), { high: q, progress, onBay: () => (scene === 'pick' || (scene === 'task' && G.inf.task.k === 'ord')) && draw(), onPick: picked });
+    world = await createWorld($('#view'), { high: q, progress, onBay: () => (scene === 'pick' || (scene === 'task' && G.inf.task.k === 'ord') || scene === 'tourShelf') && draw(), onPick: picked, onShelf: b => { if (scene === 'tour') { sfx.tap(); act.tourBay(b); } } });
     const d = await kept; if (d.G?.ids?.every(i => ALL.some(c => c.id === i))) { G = { ...d.G, s: null }; if (d.end) scene = 'end'; else { G.res.length = Math.min(G.res.length, G.i); if (G.inf) { showLine(); if (G.inf.idle || G.i < 0) { world.setOut(G.inf.outs); scene = 'quiet'; return draw(); } } return begin(); } }
   } catch (e) { console.error(e); failed = true; }
   draw();
