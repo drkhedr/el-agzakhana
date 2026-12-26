@@ -17,6 +17,7 @@ Developed by [drkhedr.com](https://drkhedr.com).
 | `public/` | The website. Cloudflare publishes this folder as it is. |
 | `public/index.html`, `public/ar/` | Landing page in English and in Arabic |
 | `public/play/` | The game (`data.js` holds the medicines, cases and all text) |
+| `worker/` | The leaderboard server, which answers only `/api/` |
 | `public/site/` | Styles, fonts and pictures of the landing page |
 | `brand/` | Brand guide, logos, app icons and social pictures. Not published with the site. |
 
@@ -24,7 +25,7 @@ There is no build step.
 
 ## Publish on Cloudflare
 
-The site runs on Cloudflare Workers as static files. `wrangler.jsonc` tells Cloudflare to publish `public/`.
+The site runs on Cloudflare Workers as static files, with a small Worker for the leaderboard. `wrangler.jsonc` tells Cloudflare to publish `public/` and creates the leaderboard's storage (a Durable Object) on the first deploy.
 
 1. In the Cloudflare dashboard, open **Workers & Pages**, choose **Create application** and import this GitHub repository.
 2. Keep the settings Cloudflare suggests: build command empty, deploy command `npx wrangler deploy`, root directory `/`.
@@ -37,11 +38,18 @@ Live at <https://el-agzakhana.drkhedr.workers.dev/>. If the site moves, change t
 ## Look at it on a computer
 
 ```
-cd public
-python3 -m http.server 8000
+npx wrangler dev
 ```
 
-Then open `http://localhost:8000`.
+Then open the address it prints. Any plain web server on `public/` also works, without the leaderboard.
+
+## Leaderboard
+
+- The browser sends what was sold, not a total. The server works the total out from `public/play/data.js` and counts only the right medicine in the right quantity. It also checks that the shift took a believable time. Someone determined could still send a made-up but possible shift.
+- It keeps each player's best shift for each level, up to 200 players a level: the name, the total, the time and a random number that marks the player's browser. Nothing is sent until the player presses the post button, apart from a request for a start time when a shift begins.
+- **To remove an offensive name**, add it to `ANY` or `WORD` in `public/play/names.js` and push. It stops showing when the site updates.
+- When you change prices or cases, scores already posted stay as they are.
+- If the leaderboard is down or over the free plan's daily limit, the game and the website keep working.
 
 ## Credits
 
