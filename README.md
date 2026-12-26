@@ -32,7 +32,7 @@ The site runs on Cloudflare Workers as static files. `wrangler.jsonc` tells Clou
 
 If the project in Cloudflare is not called `el-agzakhana`, change `name` in `wrangler.jsonc` to match it.
 
-When the site has its final address, change `og:image` and the two `alternate` links in `public/index.html` and `public/ar/index.html` to full `https://` addresses, so link previews work in every app.
+Live at <https://el-agzakhana.drkhedr.workers.dev/>. If the site moves, change this address in `public/index.html`, `public/ar/index.html` and `public/play/index.html`, so link previews keep working.
 
 ## Look at it on a computer
 
