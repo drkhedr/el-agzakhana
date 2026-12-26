@@ -9,11 +9,11 @@ const BAY = 1.36, N = BAYS.length, HALF = N * BAY / 2, ROWS = [1.92, 1.52, 1.12,
 const ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 export const bayX = i => ((N - 1) / 2 - i) * BAY;
 
-export async function createWorld(el, { high, onPick, onBay, progress }) {
+export async function createWorld(el, { high, onPick, onBay, onShelf, progress }) {
   const R = new T.WebGLRenderer({ canvas: el, antialias: true, powerPreference: 'high-performance' });
   R.toneMapping = T.NeutralToneMapping; R.toneMappingExposure = .84; R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.shadowMap.autoUpdate = false;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let dpr = Math.min(devicePixelRatio || 1, 2); R.setPixelRatio(dpr);
+  let dpr = Math.min(devicePixelRatio || 1, 2), shown = dpr; R.setPixelRatio(dpr);
   const S = new T.Scene(), cam = new T.PerspectiveCamera(50, 1, .05, 40); cam.rotation.order = 'YXZ'; S.add(cam);
   const pm = new T.PMREMGenerator(R); S.background = new T.Color('#c99c80');
   const file = f => new URL(`./tex/${f}`, import.meta.url).href, photos = {}, img = async (n, rx = 1, ry = 1, color = true) => { const t = await new T.TextureLoader().loadAsync(file(n)); if (color) t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(rx, ry); t.anisotropy = 8; return t; };
@@ -93,12 +93,14 @@ export async function createWorld(el, { high, onPick, onBay, progress }) {
   const packGeo = p => { const [w, h, d] = X.packSize(p), { fw, fh, th } = X.packUV(p), geo = new RoundedBoxGeometry(w, h, d, 2, .006), uv = geo.attributes.uv, n = uv.count / 6;
     for (let i = 0; i < uv.count; i++) { const f = Math.floor(i / n); let u = uv.getX(i), v = 1 - uv.getY(i); if (f > 3) { u = u * fw; v = v * fh; } else if (f > 1) { u = 2 + u * (fw - 4); v = fh + 3 + v * (th - 6); } else { u = u * 100; v = fh + th + 2 + v * Math.min(80, 508 - fh - th); } uv.setXY(i, u / 512, 1 - v / 512); }
     geo.clearGroups(); return geo; };
-  const packTex = (p, s) => { const t = new T.CanvasTexture(X.drawPack(p, s)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; return t; };
+  const packTex = (p, s) => { const t = new T.CanvasTexture(X.drawPack(p, s)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 8; t.onUpdate = () => { t.image.width = t.image.height = 0; }; return t; }; // The painting is freed once the graphics chip has it: 81 of them would hold about 85 MB
+  // Read the pack pictures from a slightly sharper level than usual, so small print stays crisp
+  const crisp = m => { m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <map_fragment>', T.ShaderChunk.map_fragment.replace('texture2D( map, vMapUv )', 'texture2D( map, vMapUv, -.7 )')); }; return m; };
   const packs = {}, pickables = [], count = BAYS.map(() => 0); let n = 0;
   const shade = mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: tex(X.blob()), transparent: true, depthWrite: false }), 0, -9, 0, S, 0); shade.rotation.x = -Math.PI / 2;
   for (const p of PRODUCTS) {
-    const i = count[p.bay]++, [w, h, d] = X.packSize(p), x = bayX(p.bay) + .43 - (i % 3) * .43, y = ROWS[Math.floor(i / 3)] + h / 2, geo = packGeo(p), mat = M('#fff', .42, 0, { map: packTex(p, 1), envMapIntensity: .7 });
-    const copies = ['susp', 'syr', 'nas', 'drops', 'inh'].includes(p.f) ? [[.095, 0, 0], [-.095, .01, .02], [0, .17, 0]] : [[0, 0, 0], [.015, d + .012, .02], [-.012, 2 * d + .02, -.03]], im = new T.InstancedMesh(geo, mat, copies.length), o = new T.Object3D();
+    const i = count[p.bay]++, [w, h, d] = X.packSize(p), x = bayX(p.bay) + .43 - (i % 3) * .43, y = ROWS[Math.floor(i / 3)] + h / 2, geo = packGeo(p), mat = crisp(M('#fff', .62, 0, { map: packTex(p, 1), envMapIntensity: .5 }));
+    const copies = ['susp', 'syr', 'nas', 'drops', 'inh'].includes(p.f) ? [[.102, 0, 0], [-.102, .01, .02], [0, .19, 0]] : [[0, 0, 0], [.015, d + .012, .02], [-.012, 2 * d + .02, -.03]], im = new T.InstancedMesh(geo, mat, copies.length), o = new T.Object3D();
     copies.forEach(([dx, dz, ry], k) => { o.position.set(x + dx, y, WALL + d / 2 + dz); o.rotation.set(0, Math.PI + ry + (i % 2 ? .03 : -.02), 0); o.updateMatrix(); im.setMatrixAt(k, o.matrix); });
     im.castShadow = im.receiveShadow = true; im.computeBoundingSphere(); im.userData.id = p.id; S.add(im); pickables.push(im); packs[p.id] = { geo, mat, x: x + copies[0][0], y, z: WALL + d / 2, im, slot: i };
     if (++n % 5 === 0) { progress(.35 + .5 * n / PRODUCTS.length); await pause(); }
@@ -108,7 +110,7 @@ export async function createWorld(el, { high, onPick, onBay, progress }) {
   const am = new T.InstancedMesh(bottle, amber, slots.length), a4 = new T.Matrix4(); slots.forEach(([x, y, z], i) => am.setMatrixAt(i, a4.makeTranslation(x, y, z))); am.castShadow = am.receiveShadow = true; S.add(am); const lab = new T.InstancedMesh(new T.CylinderGeometry(.0508, .0508, .06, 24, 1, true), M('#efe7d2', .8), slots.length); slots.forEach(([x, y, z], i) => lab.setMatrixAt(i, a4.makeTranslation(x, y + .068, z))); lab.receiveShadow = true; S.add(lab);
   // Side shelves: the same cartons, stacked in runs
   { const runs = {}, ids = PRODUCTS.filter(p => !['susp', 'syr', 'nas', 'drops', 'inh', 'gel'].includes(p.f)).map(p => p.id).filter((_, i) => i % 3 === 0), o = new T.Object3D(); let q = 0;
-    for (const side of [-1, 1]) for (let k = 0; k < 5; k++) for (const [z0, z1] of [[-5.68, -3.98], [-3.84, -2.12]]) { let z = z0 + .1; while (z < z1 - .1) { const id = ids[q++ % ids.length], [w, h, d] = X.packSize(byId[id]), n = 1 + Math.floor(rr() * 3), high = h < .2 && rr() > .5 ? 2 : 1; z += w * .3; if (z + w * .3 > z1) break; for (let a = 0; a < high; a++) for (let c = 0; c < n; c++) { o.position.set(side * (2.86 + c * .075), .294 + k * .4 + h * .31 + a * h * .62, z); o.rotation.y = -side * Math.PI / 2 + (rr() - .5) * .05; o.scale.setScalar(.6); o.updateMatrix(); (runs[id] ||= []).push(o.matrix.clone()); } z += w * .3 + .02; } }
+    for (const side of [-1, 1]) for (let k = 0; k < 5; k++) for (const [z0, z1] of [[-5.68, -3.98], [-3.84, -2.12]]) { let z = z0 + .1; while (z < z1 - .1) { const id = ids[q++ % ids.length], [w, h, d] = X.packSize(byId[id]), n = 1 + Math.floor(rr() * 3), high = h < .2 && rr() > .5 ? 2 : 1; z += w * .26; if (z + w * .26 > z1) break; for (let a = 0; a < high; a++) for (let c = 0; c < n; c++) { o.position.set(side * (2.86 + c * .075), .294 + k * .4 + h * .268 + a * h * .535, z); o.rotation.y = -side * Math.PI / 2 + (rr() - .5) * .05; o.scale.setScalar(.52); o.updateMatrix(); (runs[id] ||= []).push(o.matrix.clone()); } z += w * .26 + .02; } }
     for (const id in runs) { const im = new T.InstancedMesh(packs[id].geo, packs[id].mat, runs[id].length); runs[id].forEach((m, i) => im.setMatrixAt(i, m)); im.receiveShadow = true; im.castShadow = true; S.add(im); } }
 
   // Lights
@@ -125,8 +127,9 @@ export async function createWorld(el, { high, onPick, onBay, progress }) {
 
   // Camera
   const sheetOf = new T.Group(); S.add(sheetOf); const rxMat = M('#fff', .85, 0, { side: T.DoubleSide });
-  const V = { x: 0, y: 1.6, z: .5, yaw: 0, pitch: -.08, fov: 50 }; let mode = 'front', bay = 0, inset = { b: 0, r: 0 }, goal = inset, W = 1, Hh = 1, drag = 0, sway = 0, swayT = 0;
+  const V = { x: 0, y: 1.6, z: .5, yaw: 0, pitch: -.08, fov: 50 }; let mode = 'front', turned = Math.PI, tilt = -.03, bay = 0, inset = { b: 0, r: 0 }, goal = inset, W = 1, Hh = 1, drag = 0, sway = 0, swayT = 0;
   const target = () => {
+    if (mode === 'look') return { x: 0, y: 1.6, z: -2.75, yaw: turned, pitch: tilt, fov: Math.min(100, 2 * Math.atan(Math.max(.5, .42 / (W / Math.max(240, Hh - goal.b))) * Hh / Math.max(240, Hh - goal.b)) * 180 / Math.PI) };
     const w = Math.max(240, W - goal.r), h = Math.max(240, Hh - goal.b), a = w / h;
     if (mode === 'shelf') { const fov = a < .8 ? 72 : 56, t = Math.tan(fov * Math.PI / 360), free = Math.max(.5, (h - 150) / h), d = Math.max((BAY + .06) / 2 / (t * a), 2.06 / 2 / (t * free)), full = 2 * Math.atan(t * Hh / h) * 180 / Math.PI; const z = Math.max(-.5, WALL - d), half = (WALL - z) * t * a, lim = Math.max(0, HALF + .05 - half); return { x: Math.max(-lim, Math.min(lim, bayX(bay))), y: a < .8 ? 1.58 : 1.54, z, yaw: Math.PI, pitch: 0, fov: full }; }
     const t = Math.max(Math.tan(24 * Math.PI / 180), .37 / a), full = 2 * Math.atan(Math.min(t, 1) * Hh / h) * 180 / Math.PI;
@@ -134,13 +137,14 @@ export async function createWorld(el, { high, onPick, onBay, progress }) {
   };
   const apply = () => { cam.position.set(V.x + drag, V.y, V.z); cam.rotation.set(V.pitch, V.yaw + sway * .05, 0); cam.fov = V.fov; cam.aspect = W / Hh; if (inset.b || inset.r) cam.setViewOffset(W, Hh, inset.r / 2, inset.b / 2, W, Hh); else cam.clearViewOffset(); cam.updateProjectionMatrix(); };
   let enterId = 0, moveId = 0; const go = (ms = 900) => { const id = ++moveId, a = { ...V, x: V.x + drag }, b = target(); drag = 0; return tween(ms, k => { if (id !== moveId) return; const e = ease(k); for (const q in b) V[q] = a[q] + (b[q] - a[q]) * e; }); };
-  const resize = () => { W = el.clientWidth || 1; Hh = el.clientHeight || 1; R.setSize(W, Hh, false); comp?.setSize(W, Hh); go(1); };
+  const near = to => { V.yaw = to + Math.atan2(Math.sin(V.yaw - to), Math.cos(V.yaw - to)); }; // turn the short way round
+  const resize = () => { seen = ''; W = el.clientWidth || 1; Hh = el.clientHeight || 1; R.setSize(W, Hh, false); comp?.setSize(W, Hh); go(1); };
 
   // Richer picture on computers
-  let comp = null;
+  let comp = null, bloom = null;
   if (high) try {
     const [{ EffectComposer }, { RenderPass }, { UnrealBloomPass }, { GTAOPass }, { OutputPass }] = await Promise.all(['EffectComposer', 'RenderPass', 'UnrealBloomPass', 'GTAOPass', 'OutputPass'].map(f => import(`three/addons/postprocessing/${f}.js`)));
-    comp = new EffectComposer(R, new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, samples: 4 })); comp.setPixelRatio(dpr); comp.addPass(new RenderPass(S, cam)); const ao = new GTAOPass(S, cam, 8, 8); ao.updateGtaoMaterial({ radius: .22, distanceExponent: 1.4, thickness: .6, scale: 1.1 }); ao.blendIntensity = .9; comp.addPass(ao); comp.addPass(new UnrealBloomPass(new T.Vector2(8, 8), .2, .45, 1.15)); comp.addPass(new OutputPass());
+    comp = new EffectComposer(R, new T.WebGLRenderTarget(8, 8, { type: T.HalfFloatType, samples: 4 })); comp.setPixelRatio(dpr); comp.addPass(new RenderPass(S, cam)); const ao = new GTAOPass(S, cam, 8, 8); ao.updateGtaoMaterial({ radius: .22, distanceExponent: 1.4, thickness: .6, scale: 1.1 }); ao.blendIntensity = .9; comp.addPass(ao); comp.addPass(bloom = new UnrealBloomPass(new T.Vector2(8, 8), .2, .45, 1.15)); comp.addPass(new OutputPass());
   } catch (e) { comp = null; }
 
   // Reflections and soft light from the finished room itself
@@ -150,7 +154,7 @@ export async function createWorld(el, { high, onPick, onBay, progress }) {
   let held = null; const hold = new T.Group(); cam.add(hold); const heldLight = new T.PointLight('#fff4e2', 0, 2, 1.2); heldLight.position.set(.25, .3, .1); cam.add(heldLight);
   const holdPos = () => { const h = Hh - inset.b, w = W - inset.r, t = Math.tan(cam.fov * Math.PI / 360) * h / Hh, d = held ? Math.max(held.size[0] * (w > 600 ? 1.6 : 1.18) / (2 * t * w / h), held.size[1] * 2 / (2 * t)) : .6; return new T.Vector3(0, 0, -d); };
   async function inspect(id) {
-    drop(true); const p = byId[id], k = packs[id], m = new T.Mesh(k.geo, M('#fff', .6, 0, { map: packTex(p, 2), envMapIntensity: .55 })); 
+    drop(); const p = byId[id], k = packs[id], m = new T.Mesh(k.geo, M('#fff', .6, 0, { map: packTex(p, X.packSize(p)[1] > X.packSize(p)[0] ? 3 : 2), envMapIntensity: .5 })); crisp(m.material); 
     held = { m, size: X.packSize(p), ry: .32, rx: .1 }; hold.add(m); hold.rotation.set(0, 0, 0); cam.updateMatrixWorld(); const from = cam.worldToLocal(new T.Vector3(k.x, k.y, k.z)), h = held; heldLight.intensity = .5;
     await tween(520, t => { if (held !== h) return; const e = ease(t); m.position.lerpVectors(from, holdPos(), e); m.rotation.set(h.rx * e, h.ry * e, 0); }); if (held === h) h.live = true;
   }
@@ -176,30 +180,41 @@ export async function createWorld(el, { high, onPick, onBay, progress }) {
     if (!down) { if (e.pointerType === 'mouse') { swayT = -(e.clientX / W - .5); const id = mode === 'shelf' && !held ? hit(e) : null; if (id !== hover) { if (hover) packs[hover].mat.emissive.set(0); if (id) packs[id].mat.emissive.set('#2a1d0c'); hover = id; el.style.cursor = id ? 'pointer' : ''; } } return; }
     const dx = e.clientX - down.lx, dy = e.clientY - down.ly; down.lx = e.clientX; down.ly = e.clientY; down.moved += Math.abs(dx) + Math.abs(dy);
     if (held?.live) { held.m.rotation.y += dx * .012; held.m.rotation.x = Math.max(-.9, Math.min(.9, held.m.rotation.x + dy * .008)); }
+    else if (mode === 'look') { const k = 2 * Math.tan(cam.fov * Math.PI / 360) / Hh; if (down.moved > 8) { moveId++; V.yaw = turned = V.yaw + dx * k; V.pitch = tilt = Math.max(-.6, Math.min(.5, V.pitch + dy * k)); } }
     else if (mode === 'shelf' && down.moved > 8) drag = Math.max(bayX(N - 1) - V.x - .3, Math.min(bayX(0) - V.x + .3, drag + dx * (WALL - V.z) * 2 * Math.tan(cam.fov * Math.PI / 360) / Hh));
   });
-  const up = e => { if (!down) return; const d = down; down = null; if (e.type === 'pointercancel') { if (mode === 'shelf') go(300); return; } if (mode !== 'shelf' || held) return; if (d.moved <= 10) { const id = hit(e); if (id) onPick(id); } else { const dx = e.clientX - d.x, near = Math.round((N - 1) / 2 - (V.x + drag) / BAY); let b = W - goal.r > 700 ? bay : near; if (b === bay && Math.abs(dx) > 45) b = bay + (dx < 0 ? 1 : -1); bay = Math.max(0, Math.min(N - 1, b)); onBay(bay); go(420); } };
+  const up = e => { if (!down) return; const d = down; down = null; if (e.type === 'pointercancel') { if (mode === 'shelf') go(300); return; } if (mode === 'look') { if (d.moved <= 10) { hit(e); const { origin: o, direction: v } = ray.ray, k = (WALL - o.z) / v.z, x = o.x + v.x * k, y = o.y + v.y * k; if (k > 0 && Math.abs(x) < HALF && y > .6 && y < 2.6) onShelf(Math.max(0, Math.min(N - 1, Math.round((N - 1) / 2 - x / BAY)))); } return; } if (mode !== 'shelf' || held) return; if (d.moved <= 10) { const id = hit(e); if (id) onPick(id); } else { const dx = e.clientX - d.x, near = Math.round((N - 1) / 2 - (V.x + drag) / BAY); let b = W - goal.r > 700 ? bay : near; if (b === bay && Math.abs(dx) > 45) b = bay + (dx < 0 ? 1 : -1); bay = Math.max(0, Math.min(N - 1, b)); onBay(bay); go(420); } };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
 
   // Loop
-  let last = performance.now(), slow = 0, frames = 0, clock = 0, run = true;
+  let last = performance.now(), slow = 0, frames = 0, clock = 0, run = true, lite = false, seen = '';
+  // The shelves are drawn at the full sharpness of the screen, and only when something moves, so this costs less than a constant moving picture.
+  // A slow device keeps the sharp picture too: it only drops to the lower one while the view is moving.
+  const still = () => mode === 'shelf' || mode === 'look', sharp = () => Math.max(dpr, Math.min(Math.max(devicePixelRatio || 1, 1.5), 3, Math.sqrt(4.7e6 / (W * Hh))));
+  const density = v => { if (Math.abs(v - shown) < .01) return; shown = v; R.setPixelRatio(v); comp?.setPixelRatio(v); };
   function frame(now, force) {
     const raw = (now - last) / 1000, dt = Math.min(.05, raw); last = now; clock += dt;
     for (const t of tweens) { t.t += dt * 1000; const k = Math.min(1, t.t / t.ms); t.f(k); if (k === 1) { tweens.delete(t); t.done(); } }
-    sway += (swayT - sway) * .05; if (held?.live && !down && !calm) { held.m.rotation.y += Math.cos(clock * 1.1) * .0012; } if (held?.live) held.m.position.copy(holdPos());
-    if (mode !== 'shelf') for (const g of people) if (g.visible) g.userData.update(calm ? 0 : dt);
+    sway += (swayT - sway) * .05; if (held?.live && !down && !calm && !lite) { held.m.rotation.y += Math.cos(clock * 1.1) * .0012; } if (held?.live) held.m.position.copy(holdPos());
+    if (!still()) for (const g of people) if (g.visible) g.userData.update(calm ? 0 : dt);
     const lx = mode === 'shelf' ? V.x + drag : 0; if (Math.abs(lx - shelfL.position.x) > .06) { shelfL.position.x = shelfL.target.position.x = lx; R.shadowMap.needsUpdate = true; }
     shelfL.intensity += ((held ? 6 : 17) - shelfL.intensity) * .15;
-    apply(); comp ? comp.render() : R.render(S, cam);
-    if (!force && ++frames > 8) { slow = slow * .95 + (raw > .11 && raw < 3 ? .2 : raw > .024 ? .05 : 0); if (slow > .6) { slow = 0; frames = 0; if (comp) comp = null; else if (dpr > 1) { dpr = Math.max(1, dpr - .5); R.setPixelRatio(dpr); R.setSize(W, Hh, false); } } }
+    const now2 = still() && [V.x + drag, V.y, V.z, V.yaw, V.pitch, V.fov, sway, inset.b, inset.r, W, Hh, shelfL.intensity, held?.m.rotation.x, held?.m.rotation.y, held?.m.position.x, held?.m.position.z].map(v => (v || 0).toFixed(4)).join() + hover + !!held;
+    const same = now2 && now2 === seen && !tweens.size && !R.shadowMap.needsUpdate, was = shown; density(!now2 ? dpr : lite && !same ? dpr : sharp());
+    if (force || !same || was !== shown) { apply(); if (bloom) bloom.enabled = !still(); /* the glow of white cardboard washes out the print */ comp ? comp.render() : R.render(S, cam); } seen = now2;
+    if (!force && ++frames > 8) { slow = slow * .95 + (raw > .11 && raw < 3 ? .2 : raw > .036 ? .05 : 0); if (slow > .6) { slow = 0; frames = 0; seen = ''; if (comp) { comp.dispose(); comp = null; } else if (still()) lite = true; else if (dpr > 1) dpr = Math.max(1, dpr - .5); } } // 30 frames a second is normal in an iPhone's Low Power Mode
   }
   const loop = now => { if (run && !document.hidden) frame(now); requestAnimationFrame(loop); };
+  document.addEventListener('visibilitychange', () => { seen = ''; }); // The browser may drop the picture while the page is hidden
+  el.addEventListener('webglcontextrestored', () => { for (const p of PRODUCTS) { const t = packs[p.id].mat.map; t.image = X.drawPack(p, 1); t.needsUpdate = true; } drop(); reflect(); seen = ''; });
   reflect(); new ResizeObserver(resize).observe(el); resize(); R.shadowMap.needsUpdate = true; if (!window.__still) requestAnimationFrame(loop);
 
   return {
     // For tests: advance animations by ms and draw one frame
     async step(ms) { for (let t = 0; t < ms; t += 50) { for (const w of tweens) { w.t += 50; const k = Math.min(1, w.t / w.ms); w.f(k); if (k === 1) { tweens.delete(w); w.done(); } } await null; await pause(); } R.shadowMap.needsUpdate = true; last = performance.now(); frame(last, true); },
-    front: ms => { mode = 'front'; return go(ms); }, desk: ms => { mode = 'desk'; return go(ms); }, shelf: (i, ms) => { mode = 'shelf'; bay = i; return go(ms); },
+    front: ms => { mode = 'front'; near(0); return go(ms); }, desk: ms => { mode = 'desk'; near(0); return go(ms); }, shelf: (i, ms) => { mode = 'shelf'; near(Math.PI); bay = i; return go(ms); },
+    // Tour: stand in the middle of the shop and look around freely. The first time, walk in from the door
+    look(enter, ms = 1000) { mode = 'look'; turned = Math.PI; tilt = -.03; if (enter) { near(Math.PI); Object.assign(V, target(), { z: -5.3 }); ms = 2400; } else near(turned); return go(ms); },
     inset(b, r) { if (Math.abs(b - goal.b) + Math.abs(r - goal.r) < 2) return; const a = inset, g = goal = { b, r }; go(450); tween(450, k => { const e = ease(k); if (goal === g) inset = { b: a.b + (b - a.b) * e, r: a.r + (r - a.r) * e }; }); },
     // People waiting behind the patient at the counter
     async queue(kinds) {
