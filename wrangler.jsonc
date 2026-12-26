@@ -14,6 +14,12 @@
   "durable_objects": {
     "bindings": [{ "name": "FEEDBACK", "class_name": "Feedback" }, { "name": "LEADERBOARD", "class_name": "Leaderboard" }]
   },
+  // Pull requests get a preview with its own empty storage, so they never touch players' messages or scores
+  "previews": {
+    "durable_objects": {
+      "bindings": [{ "name": "FEEDBACK", "class_name": "Feedback" }, { "name": "LEADERBOARD", "class_name": "Leaderboard" }]
+    }
+  },
   // Applied in order by the deploy. Add new ones at the end and never change one that has gone live.
   "migrations": [{ "tag": "feedback-1", "new_sqlite_classes": ["Feedback"] }, { "tag": "leaderboard-1", "new_sqlite_classes": ["Leaderboard"] }]
 }
