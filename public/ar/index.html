@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>الأجزخانة: لعبة صيدلية ثلاثية الأبعاد</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="اقرأ خط الدكتور، وهات العلبة الصح، واحسب الباقي. لعبة تدريب ثلاثية الأبعاد جوه صيدلية مصرية، بالعربي والإنجليزي، من المتصفح.">
+<meta name="theme-color" content="#1b3a9c">
+<!-- When the site has its final address, use full addresses (https://…) in og:image and the two alternate links -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="الأجزخانة: لعبة صيدلية ثلاثية الأبعاد">
+<meta property="og:description" content="اقرأ خط الدكتور، وهات العلبة الصح، واحسب الباقي. لعبة تدريب ثلاثية الأبعاد جوه صيدلية مصرية، بالعربي والإنجليزي، من المتصفح.">
+<meta property="og:image" content="../site/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="../">
+<link rel="alternate" hreflang="ar" href="../ar/">
+<link rel="icon" href="../site/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../site/img/icon-180.png">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="../site/fonts/rakkas-arabic-400-normal.woff2">
+<link rel="stylesheet" href="../site/style.css">
+</head>
+<body>
+<header class="shop">
+<nav class="top"><a href="../" lang="en" hreflang="en">English</a><a href="../play/?lang=ar">العب دلوقتي</a></nav>
+<picture><source media="(min-width:760px)" srcset="../site/img/shop-wide.webp" width="2000" height="1125"><img src="../site/img/shop-tall.webp" width="960" height="1200" alt="من داخل اللعبة: مرضى واقفون أمام كاونتر صيدلية مصرية ثلاثية الأبعاد، ولافتة الأجزخانة فوق الباب، وعلبتا دواء على صينية نحاس" fetchpriority="high"></picture>
+</header>
+<main>
+<section class="counter">
+<div style="display:grid;gap:14px"><h1>تعرف تقرا خط الدكتور؟</h1><p>في «الأجزخانة» أنت واقف ورا كاونتر صيدلية مصرية. المريض يديك الروشتة، وأنت تفك الخط، وتجيب العلبة الصح، وتحسب الباقي.</p></div>
+<div class="go"><a class="btn" href="../play/?lang=ar">العب دلوقتي</a><small>تشتغل من المتصفح على الموبايل أو الكمبيوتر، بالعربي والإنجليزي. من غير تحميل ومن غير حساب.</small><a class="tag" href="#notice">للتعلّم فقط</a></div>
+</section>
+
+<section class="band warn" id="notice">
+<div><h2>للتعلّم فقط</h2><p class="big">لا تستخدمها أبدًا لعلاج شخص حقيقي أو نصحه أو صرف دواء له.</p><p>هذه اللعبة تمرين تعليمي. ليست نصيحة طبية ولا مرجعًا دوائيًا ولا أداة لصرف الدواء. المرضى والأطباء والروشتات من وحي الخيال، وقد تحتوي الجرعات والأسعار والنصائح على أخطاء أو معلومات قديمة.</p></div>
+<div class="own"><h3>أسماء الأدوية ملك لشركاتها</h3><p>جميع أسماء الأدوية والعلامات التجارية ملك للشركات المالكة لها وليست ملكًا لهذه اللعبة، وتُستخدم فقط للتعريف بالمنتجات لغرض التعلّم. اللعبة مستقلة، ولا ترتبط بأي من هذه الشركات ولا ترعاها أو تعتمدها أي منها. العلب مرسومة خصيصًا للعبة وليست العبوات الحقيقية.</p></div>
+</section>
+
+<section class="band try">
+<div class="lead"><h2>جرّب تلات روشتات</h2><p>بتبدأ بخط واضح وبعدين تصعب، زي مستويات اللعبة.</p></div>
+<img class="rx" id="paper" src="../site/img/rx1.webp" width="1000" height="880" alt="روشتة تدريبية بخط اليد لمريضة عمرها 55 سنة">
+<div class="quiz" id="quiz"></div>
+</section>
+
+<section class="band steps">
+<h2>مريض واحد، من الروشتة للباقي</h2>
+<ol tabindex="0" aria-label="مريض واحد، من الروشتة للباقي">
+<li><img src="../site/img/read-ar.webp" width="585" height="1170" loading="lazy" alt=""><div><span class="num" aria-hidden="true">١</span><h3>اقرأ الروشتة</h3></div><p>الاسم والتركيز وطريقة الاستعمال. اضغط على الورقة للتكبير.</p></li>
+<li><img src="../site/img/shelf-ar.webp" width="585" height="1170" loading="lazy" alt=""><div><span class="num" aria-hidden="true">٢</span><h3>هات العلبة من الرف</h3></div><p>81 صنف على سبع أرفف، والأسماء والتركيزات المتشابهة جنب بعض.</p></li>
+<li><img src="../site/img/pay-ar.webp" width="585" height="1170" loading="lazy" alt=""><div><span class="num" aria-hidden="true">٣</span><h3>حاسب المريض</h3></div><p>اجمع الفاتورة وعدّ الباقي بنفسك.</p></li>
+<li><img src="../site/img/result-ar.webp" width="585" height="1170" loading="lazy" alt=""><div><span class="num" aria-hidden="true">٤</span><h3>شوف فاتك إيه</h3></div><p>كل خطوة بتتصحح، ومعاها معلومة تفتكرها المرة الجاية.</p></li>
+</ol>
+</section>
+
+<section class="band levels">
+<h2>أربع طرق تقف بيها على الكاونتر</h2>
+<div class="cabinet">
+<article><div><h3>متدرب</h3><p><b>19 روشتة.</b> خط واضح، ودواء واحد كل مرة، وتصحيح بعد كل خطوة.</p></div></article>
+<article><div><h3>صيدلي</h3><p><b>20 روشتة و13 مريض من غير روشتة.</b> اختصارات حقيقية وأسماء سهل تتلخبط فيها.</p></div></article>
+<article><div><h3>خبير</h3><p><b>21 روشتة و16 مريض من غير روشتة.</b> خط صعب، وتركيزات ناقصة، ومرضى محتاجين دكتور مش دواء.</p></div></article>
+<article class="wide"><div><h3>لا نهائي</h3><p><b>محدش عارف مين اللي جاي.</b> ساعات زحمة، وبعدين المكان يهدى. استغل الهدوء في رص الأدوية ومراجعة الصلاحية وطلب النواقص. الوردية تخلص لما تقفل الأجزخانة.</p></div></article>
+</div>
+</section>
+
+<section class="band shift">
+<h2>الشغل مش روشتات بس</h2>
+<ul>
+<li><div class="prop"><div class="say">«بعطس كتير ومناخيري وعينيا بتاكلني.»</div></div><h3>شكوى من غير روشتة</h3><p>اسأل الأسئلة الصح، وبعدين رشّح دواء أو حوّل المريض للدكتور.</p></li>
+<li><div class="prop" aria-hidden="true"><div class="out"><span>ناقص</span>Out of stock</div></div><h3>الرف فاضي</h3><p>هات بديل بنفس المادة الفعالة والتركيز والشكل. وفيه أدوية ماينفعش تتبدل، فاتصل بالدكتور.</p></li>
+<li><div class="prop money" aria-hidden="true"><div class="note n200">200</div><div class="sum">&minus; 117 = ?</div></div><h3>ورقة بـ200 وفاتورة بـ117</h3><p>مفيش آلة حاسبة. المريض مستني، والطابور كمان.</p></li>
+<li><div class="prop" aria-hidden="true"><div class="exp">EXP 02/2027</div></div><h3>يفضل، يتصرف الأول، ولا يتشال؟</h3><p>بين المرضى راجع التواريخ، ورجّع الأدوية مكانها، وذاكر الاختصارات.</p></li>
+</ul>
+</section>
+
+<section class="band ask">
+<h2>قبل ما تبدأ</h2><div>
+<details><summary>اللعبة لمين؟</summary><p>لطلبة الصيدلة، والخريجين الجدد، والصيادلة اللي في الشغل. المستويات بتبدأ من روشتة واضحة فيها دواء واحد، لحد الروشتة اللي بتلف على كل اللي في الصيدلية.</p></details>
+<details><summary>محتاج إيه عشان ألعب؟</summary><p>موبايل أو كمبيوتر بمتصفح محدّث. الصيدلية ثلاثية الأبعاد، فأول مرة بتحمّل كذا ميجابايت. الواي فاي أحسن.</p></details>
+<details><summary>الأدوية حقيقية؟</summary><p>اللعبة فيها أسماء أدوية متداولة في مصر عشان التدريب يبقى زي الرف الحقيقي. الأسماء دي ملك لشركاتها، واللعبة مالهاش علاقة بأي شركة منهم. والصور في الصفحة دي بأسماء علمية بدلًا منها.</p></details>
+<details><summary>الأسعار مظبوطة؟</summary><p>الأسعار من قائمة يونيو 2026 وممكن تكون اتغيرت. موجودة عشان تتدرب على الحساب.</p></details>
+<details><summary>نتايجي بتتحفظ فين؟</summary><p>في المتصفح بتاعك، على جهازك. ومفيش حساب.</p></details>
+</div>
+</section>
+
+<section class="band end">
+<img src="../site/img/logo-on-cobalt.svg" width="3010" height="1520" alt="El Agzakhana الأجزخانة" loading="lazy">
+<h2>المريض اللي بعده على الكاونتر</h2>
+<a class="btn" href="../play/?lang=ar">العب دلوقتي</a>
+</section>
+</main>
+<footer><nav><a href="../" lang="en">English</a><a href="../play/lib/CREDITS.txt">المصادر والتراخيص</a></nav><p><b>للتعلّم فقط.</b> لا تستخدمها أبدًا لعلاج شخص حقيقي أو نصحه أو صرف دواء له.</p><p><b>أسماء الأدوية ملك لشركاتها.</b> جميع أسماء الأدوية والعلامات التجارية ملك للشركات المالكة لها وليست ملكًا لهذه اللعبة، وتُستخدم فقط للتعريف بالمنتجات لغرض التعلّم. اللعبة مستقلة، ولا ترتبط بأي من هذه الشركات ولا ترعاها أو تعتمدها أي منها. العلب مرسومة خصيصًا للعبة وليست العبوات الحقيقية.</p><span>تطوير <a href="https://drkhedr.com" rel="author"><bdi>drkhedr.com</bdi></a></span></footer>
+<script type="application/json" id="rx">{
+ "ask": "المريض ياخد إيه؟",
+ "yes": "صح",
+ "no": "لأ",
+ "more": "الروشتة اللي بعدها",
+ "go": "العب دلوقتي",
+ "play": "../play/?lang=ar",
+ "list": [
+  {
+   "img": "../site/img/rx1.webp",
+   "alt": "روشتة تدريبية بخط اليد لمريضة عمرها 55 سنة",
+   "options": [
+    "ميترونيدازول 500 مجم، مرتين يوميًا مع الأكل",
+    "ميتفورمين 500 مجم، مرتين يوميًا مع الأكل",
+    "ميتفورمين 500 مجم، قرصين مرة واحدة"
+   ],
+   "right": 1,
+   "why": "‏«⁦1 x 2⁩» معناها قرص واحد مرتين يوميًا. وMetformin وMetronidazole شبه بعض على الورق، فاقرأ الاسم لآخره."
+  },
+  {
+   "img": "../site/img/rx2.webp",
+   "alt": "روشتة تدريبية بخط اليد لمريضة عمرها 27 سنة",
+   "options": [
+    "سيتريزين 10 مجم، قرص بالليل",
+    "سيتريزين 10 مجم، قرص الصبح",
+    "سيتريزين 10 مجم، عند اللزوم فقط"
+   ],
+   "right": 0,
+   "why": "‏«nocte» كلمة لاتينية معناها «ليلًا». في اللعبة دليل فيه 14 اختصار زي ده."
+  },
+  {
+   "img": "../site/img/rx3.webp",
+   "alt": "روشتة تدريبية بخط صعب لمريض عمره 72 سنة",
+   "options": [
+    "ديجوكسين 25 مجم، مرة يوميًا",
+    "ديجوكسين 2.5 مجم، مرة يوميًا",
+    "ديجوكسين 0.25 مجم، مرة يوميًا"
+   ],
+   "right": 2,
+   "why": "فيه نقطة قبل الـ25 وسهل ماتشوفهاش. عشان كده الجرعة تتكتب 0.25 ومش ⁦.25⁩ أبدًا."
+  }
+ ]
+}</script>
+<script type="module" src="../site/try.js"></script>
+</body>
+</html>

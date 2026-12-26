@@ -1,0 +1,122 @@
+@font-face{font-family:Rakkas;src:url(fonts/rakkas-latin-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Rakkas;src:url(fonts/rakkas-arabic-400-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Alexandria;font-weight:100 900;src:url(fonts/alexandria-latin-wght-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Alexandria;font-weight:100 900;src:url(fonts/alexandria-arabic-wght-normal.woff2) format("woff2");font-display:swap;unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFC}
+
+/* Colours: enamel shop signs, cobalt pharmacy glass, pistachio shop walls, amber syrup and the red "external use" label */
+:root{--cobalt:#1b3a9c;--night:#0f1f5c;--enamel:#f6f9ff;--amber:#f5a81c;--label:#d02533;--pistachio:#cbe6d3;--mute:#46527c;--gut:max(20px,calc((100vw - 1160px)/2));color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--enamel);color:var(--night);font:17px/1.6 Alexandria,"Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+h1,h2{font-family:Rakkas,Georgia,serif;font-weight:400;line-height:1.06;margin:0;text-wrap:balance}
+h1{font-size:clamp(35px,5.2vw,56px)}
+h2{font-size:clamp(34px,5vw,54px)}
+h3{font-size:20px;line-height:1.35;margin:0;font-weight:700}
+p{margin:0;max-width:62ch;text-wrap:pretty}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+[dir=rtl] h1,[dir=rtl] h2{line-height:1.3}
+.band{padding:clamp(64px,9vw,112px) var(--gut)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:10px 30px;border-radius:12px;background:var(--label);color:#fff;font-weight:700;font-size:18px;text-decoration:none;border:0;cursor:pointer}
+.btn:hover{background:#b01b28}
+
+/* The shop: the first screen is the counter, seen from the pharmacist's side */
+.top{position:absolute;z-index:2;inset-inline:0;top:0;display:flex;justify-content:space-between;padding:14px var(--gut)}
+.top a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:12px;background:var(--night);color:#fff;font-weight:600;font-size:15px;text-decoration:none}
+.shop img{width:100%;height:min(54svh,620px);object-fit:cover;object-position:50% 12%}
+.counter{position:relative;margin:-44px 14px 0;background:#fff;border:3px solid var(--cobalt);border-radius:20px;padding:26px 22px 24px;display:grid;gap:18px}
+.counter p{color:var(--mute)}
+.go{display:grid;gap:12px}
+.go small{font-size:14px;line-height:1.5;color:var(--mute)}
+
+/* Prescription to read */
+.try{background:var(--cobalt);color:#fff;display:grid;gap:26px}
+.try .lead{display:grid;gap:14px;align-content:start}
+.rx{transform:rotate(-1.2deg);border-radius:6px;box-shadow:0 18px 40px #0a154199;width:100%}
+.quiz{display:grid;gap:14px;align-content:start}
+.quiz button{font:600 16px/1.45 Alexandria,sans-serif;text-align:start;color:var(--night);background:#fff;border:0;border-radius:12px;padding:14px 18px;min-height:52px;cursor:pointer}
+.quiz button:hover:enabled{background:#dfe8ff}
+.quiz .ans{display:grid;gap:10px}
+.quiz .yes{background:var(--pistachio)}
+.quiz .no{background:#ffd3d3}
+.quiz button:disabled{cursor:default;color:var(--night)}
+.quiz button b{float:inline-end;margin-inline-start:12px}
+.why{min-height:84px}
+.quiz .more{background:none;color:#fff;border:2px solid #fff;justify-self:start;padding-inline:24px}
+.quiz .more:hover:enabled{background:#ffffff22}
+
+/* One patient, in order */
+.steps{display:grid;gap:34px}
+.steps ol{list-style:none;margin:0 calc(var(--gut)*-1);padding:4px var(--gut);display:grid;grid-auto-flow:column;grid-auto-columns:min(74vw,290px);gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:var(--gut)}
+.steps li{scroll-snap-align:start;display:grid;gap:14px;align-content:start}
+.steps li>img{border-radius:26px;border:7px solid var(--night);background:var(--night);aspect-ratio:1/2;object-fit:cover}
+.steps li div{display:flex;gap:12px;align-items:center}
+.num{flex:none;display:grid;place-items:center;width:44px;height:36px;border-radius:7px;background:var(--cobalt);color:#fff;font:400 22px/1 Rakkas,serif;box-shadow:inset 0 0 0 2px var(--cobalt),inset 0 0 0 3.500px #fff}
+.steps li p{font-size:16px;color:var(--mute)}
+
+/* Levels as the drawers of an old pharmacy cabinet */
+.levels{background:var(--pistachio);display:grid;gap:34px}
+.cabinet{display:grid;gap:10px;background:var(--night);padding:10px;border-radius:14px}
+.cabinet article{position:relative;background:var(--cobalt);border-radius:6px;padding:18px 18px 34px}
+.cabinet article::after{content:"";position:absolute;inset-inline:0;bottom:10px;margin:auto;width:16px;height:16px;border-radius:50%;background:var(--amber);box-shadow:inset -2px -3px 0 #b9760a}
+.cabinet article>div{background:#fff;border-radius:4px;padding:16px 18px;display:grid;gap:6px;height:100%;align-content:start}
+.cabinet h3{font:400 30px/1.2 Rakkas,serif}
+.cabinet p{font-size:16px;color:var(--mute)}
+.cabinet b{color:var(--night);font-weight:600}
+
+/* What a shift throws at you */
+.shift{display:grid;gap:44px}
+.shift ul{list-style:none;margin:0;padding:0;display:grid;gap:44px}
+.shift li{display:grid;gap:14px;align-content:start}
+.shift li p{color:var(--mute)}
+.prop{min-height:112px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.say{background:var(--pistachio);border-radius:20px;border-end-start-radius:3px;padding:16px 20px;font-weight:600;max-width:340px}
+.out{background:var(--label);color:#fff;border-radius:8px;padding:14px 30px;text-align:center;font-weight:700;line-height:1.3;transform:rotate(-2deg);border:3px solid #fff;box-shadow:0 0 0 3px var(--label)}
+.out span{display:block;font-size:30px}
+.note{border-radius:6px;padding:14px 20px;color:#fff;font-weight:800;font-size:24px;box-shadow:inset 0 0 0 3px #fff,0 0 0 2px currentColor;direction:ltr}
+.n200{background:#6b3f78;color:#fff}.sum{font-weight:700;font-size:22px}
+.exp{border:2px solid var(--night);border-radius:6px;padding:12px 20px;font-weight:700;font-size:26px;direction:ltr;letter-spacing:.02em}
+
+/* The learning-only notice, in the red of a pharmacy's warning label */
+.warn{background:var(--label);color:#fff;margin-top:64px;display:grid;gap:34px}
+.warn div{display:grid;gap:16px;align-content:start}
+.warn h2{font-size:clamp(52px,11vw,124px);line-height:1}
+.warn .big{font-size:clamp(20px,2.600vw,28px);line-height:1.4;font-weight:700}
+.warn .own{border-top:3px solid #fff;padding-top:22px;gap:10px}
+.warn h3{font-size:clamp(20px,2.600vw,28px)}
+.warn p{max-width:74ch}
+.go .tag{justify-self:start;color:var(--label);font-weight:700;font-size:16px;padding:6px 0}
+
+/* Questions */
+.ask{background:#fff;display:grid;gap:24px}
+details{border-top:2px solid var(--night)}
+details:last-of-type{border-bottom:2px solid var(--night)}
+summary{cursor:pointer;font-weight:700;padding:16px 0;min-height:56px;list-style:none;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-size:26px;line-height:1;color:var(--label)}
+details[open] summary::after{content:"\2212"}
+details p{padding-bottom:20px;color:var(--mute)}
+
+.end{background:var(--cobalt);color:#fff;display:grid;justify-items:center;text-align:center;gap:26px}
+.end img{width:min(560px,100%)}
+footer{background:var(--night);color:#d5def8;padding:30px var(--gut) calc(30px + env(safe-area-inset-bottom,0px));font-size:14px;display:grid;gap:10px}
+footer a{color:#fff;display:inline-block;padding:10px 0}
+footer p{max-width:90ch}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 24px}
+
+@media(min-width:760px){
+.shop img{height:min(70svh,760px);object-position:50% 30%}
+.counter{margin:-88px auto 0;width:min(1000px,calc(100vw - 48px));grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:14px 44px;padding:36px 40px;align-items:center}
+.counter .go{align-self:center}
+.try{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px 64px}
+.warn{margin-top:88px}
+.try .lead{grid-column:1/-1}
+.cabinet{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cabinet .wide{grid-column:1/-1}
+.shift ul{grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 64px}
+}
+@media(min-width:1000px){.steps ol{grid-auto-columns:auto;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px;overflow:visible}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rx{transform:none}}
+.money{direction:ltr}[dir=rtl] .money{justify-content:flex-end}
+[dir=rtl] .warn h2{font-size:clamp(68px,14vw,150px);line-height:1.25}

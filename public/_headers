@@ -1,0 +1,12 @@
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+/play/models/*
+  Cache-Control: public, max-age=604800
+
+/play/lib/*
+  Cache-Control: public, max-age=604800
+
+/site/fonts/*
+  Cache-Control: public, max-age=2592000

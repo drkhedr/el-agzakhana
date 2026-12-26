@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<title>El Agzakhana: 3D pharmacy game</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Read the doctor’s handwriting, find the right pack and give the right change. A 3D pharmacy training game set in Egypt, in English and Arabic, in your browser.">
+<meta name="theme-color" content="#1b3a9c">
+<!-- When the site has its final address, use full addresses (https://…) in og:image and the two alternate links -->
+<meta property="og:type" content="website">
+<meta property="og:title" content="El Agzakhana: 3D pharmacy game">
+<meta property="og:description" content="Read the doctor’s handwriting, find the right pack and give the right change. A 3D pharmacy training game set in Egypt, in English and Arabic, in your browser.">
+<meta property="og:image" content="site/img/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="alternate" hreflang="en" href="./">
+<link rel="alternate" hreflang="ar" href="ar/">
+<link rel="icon" href="site/img/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="site/img/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" as="font" type="font/woff2" crossorigin href="site/fonts/rakkas-latin-400-normal.woff2">
+<link rel="stylesheet" href="site/style.css">
+</head>
+<body>
+<header class="shop">
+<nav class="top"><a href="ar/" lang="ar" hreflang="ar">عربي</a><a href="play/">Play now</a></nav>
+<picture><source media="(min-width:760px)" srcset="site/img/shop-wide.webp" width="2000" height="1125"><img src="site/img/shop-tall.webp" width="960" height="1200" alt="The game: patients waiting at the counter of a 3D Egyptian pharmacy, with the El Agzakhana sign above the door and two medicine boxes on a brass tray" fetchpriority="high"></picture>
+</header>
+<main>
+<section class="counter">
+<div style="display:grid;gap:14px"><h1>Can you read the doctor’s handwriting?</h1><p>Step behind the counter of an Egyptian pharmacy. Work out what was written, find the right pack and give the right change.</p></div>
+<div class="go"><a class="btn" href="play/">Play now</a><small>Runs in your browser on a phone or computer, in English and Arabic. No download, no account.</small><a class="tag" href="#notice">For learning purposes only</a></div>
+</section>
+
+<section class="band warn" id="notice">
+<div><h2>For learning purposes only</h2><p class="big">Never use it to treat, advise or dispense to a real person.</p><p>This game is a learning exercise. It is not medical advice, a drug reference or a dispensing tool. Patients, doctors and prescriptions are invented, and doses, prices and advice may contain mistakes or be out of date.</p></div>
+<div class="own"><h3>Medicine names belong to their companies</h3><p>All medicine names and trademarks belong to the companies that own them, not to this game. They are used only to identify the products for learning. The game is independent and is not affiliated with, sponsored by or endorsed by any of these companies. The boxes are drawn for the game and are not the real packs.</p></div>
+</section>
+
+<section class="band try">
+<div class="lead"><h2>Try three prescriptions</h2><p>They start clear and get harder, just like the levels in the game.</p></div>
+<img class="rx" id="paper" src="site/img/rx1.webp" width="1000" height="880" alt="Handwritten training prescription for a 55-year-old">
+<div class="quiz" id="quiz"></div>
+</section>
+
+<section class="band steps">
+<h2>One patient, from paper to change</h2>
+<ol tabindex="0" aria-label="One patient, from paper to change">
+<li><img src="site/img/read-en.webp" width="585" height="1170" loading="lazy" alt=""><div><span class="num" aria-hidden="true">1</span><h3>Read the prescription</h3></div><p>Name, strength and directions. Tap the paper to zoom in.</p></li>
+<li><img src="site/img/shelf-en.webp" width="585" height="1170" loading="lazy" alt=""><div><span class="num" aria-hidden="true">2</span><h3>Find it on the shelf</h3></div><p>81 products on seven shelves, with look-alike names and strengths side by side.</p></li>
+<li><img src="site/img/pay-en.webp" width="585" height="1170" loading="lazy" alt=""><div><span class="num" aria-hidden="true">3</span><h3>Take the cash</h3></div><p>Add up the bill and count out the change yourself.</p></li>
+<li><img src="site/img/result-en.webp" width="585" height="1170" loading="lazy" alt=""><div><span class="num" aria-hidden="true">4</span><h3>See what you missed</h3></div><p>Every step is marked, with a note to remember for next time.</p></li>
+</ol>
+</section>
+
+<section class="band levels">
+<h2>Four ways to work the counter</h2>
+<div class="cabinet">
+<article><div><h3>Trainee</h3><p><b>19 prescriptions.</b> Clear writing, one medicine at a time, and an answer after every step.</p></div></article>
+<article><div><h3>Pharmacist</h3><p><b>20 prescriptions, 13 walk-in patients.</b> Real abbreviations and names that are easy to confuse.</p></div></article>
+<article><div><h3>Expert</h3><p><b>21 prescriptions, 16 walk-in patients.</b> Hard handwriting, missing strengths, and patients who need a doctor instead of a medicine.</p></div></article>
+<article class="wide"><div><h3>Infinity</h3><p><b>Nobody knows who is next.</b> Rush hours fill the shop, then it goes quiet. Use the quiet to restock, check expiry dates and reorder. The shift ends when you close the pharmacy.</p></div></article>
+</div>
+</section>
+
+<section class="band shift">
+<h2>It gets busy back there</h2>
+<ul>
+<li><div class="prop"><div class="say">“I keep sneezing, and my nose and eyes are itchy.”</div></div><h3>No prescription, just a complaint</h3><p>Ask the right questions, then recommend something or send the patient to a doctor.</p></li>
+<li><div class="prop" aria-hidden="true"><div class="out"><span>Out of stock</span>ناقص</div></div><h3>The shelf is empty</h3><p>Find an equivalent with the same active ingredient, strength and form. Some medicines should not be swapped, so call the doctor.</p></li>
+<li><div class="prop money" aria-hidden="true"><div class="note n200">200</div><div class="sum">&minus; 117 = ?</div></div><h3>A 200 note for a 117 bill</h3><p>There is no calculator. The patient is waiting, and so is the queue.</p></li>
+<li><div class="prop" aria-hidden="true"><div class="exp">EXP 02/2027</div></div><h3>Keep, use first, or take off the shelf?</h3><p>Between patients, check the dates, put stock back and learn the abbreviations.</p></li>
+</ul>
+</section>
+
+<section class="band ask">
+<h2>Before you start</h2><div>
+<details><summary>Who is it for?</summary><p>Pharmacy students, new graduates and working pharmacists. The levels go from clear, single-medicine prescriptions to the ones people pass around the counter.</p></details>
+<details><summary>What do I need to play?</summary><p>A phone or computer with an up-to-date browser. The pharmacy is in 3D, so the first visit loads several megabytes. Wi-Fi helps.</p></details>
+<details><summary>Are the medicines real?</summary><p>The game uses names of medicines sold in Egypt, so practice looks like the real shelf. Those names belong to the companies that own them, and the game is not connected with any of them. The pictures on this page show generic names instead.</p></details>
+<details><summary>Are the prices right?</summary><p>They come from a June 2026 listing and may have changed. They are there to practise the bill.</p></details>
+<details><summary>Where are my scores kept?</summary><p>In your own browser, on your own device. There is no account.</p></details>
+</div>
+</section>
+
+<section class="band end">
+<img src="site/img/logo-on-cobalt.svg" width="3010" height="1520" alt="El Agzakhana الأجزخانة" loading="lazy">
+<h2>The next patient is at the counter</h2>
+<a class="btn" href="play/">Play now</a>
+</section>
+</main>
+<footer><nav><a href="ar/" lang="ar">عربي</a><a href="play/lib/CREDITS.txt">Credits and licences</a></nav><p><b>For learning purposes only.</b> Never use it to treat, advise or dispense to a real person.</p><p><b>Medicine names belong to their companies.</b> All medicine names and trademarks belong to the companies that own them, not to this game. They are used only to identify the products for learning. The game is independent and is not affiliated with, sponsored by or endorsed by any of these companies. The boxes are drawn for the game and are not the real packs.</p><span>Developed by <a href="https://drkhedr.com" rel="author"><bdi>drkhedr.com</bdi></a></span></footer>
+<script type="application/json" id="rx">{
+ "ask": "What should the patient get?",
+ "yes": "Correct",
+ "no": "Not this",
+ "more": "Next prescription",
+ "go": "Play now",
+ "play": "play/",
+ "list": [
+  {
+   "img": "site/img/rx1.webp",
+   "alt": "Handwritten training prescription for a 55-year-old",
+   "options": [
+    "Metronidazole 500 mg, twice a day with food",
+    "Metformin 500 mg, twice a day with food",
+    "Metformin 500 mg, one single dose of 2 tablets"
+   ],
+   "right": 1,
+   "why": "“1 x 2” means one tablet, twice a day. Metformin and metronidazole look alike on paper, so read to the end of the name."
+  },
+  {
+   "img": "site/img/rx2.webp",
+   "alt": "Handwritten training prescription for a 27-year-old",
+   "options": [
+    "Cetirizine 10 mg, one tablet at night",
+    "Cetirizine 10 mg, one tablet in the morning",
+    "Cetirizine 10 mg, only when needed"
+   ],
+   "right": 0,
+   "why": "“Nocte” is Latin for “at night”. The game has a guide to 14 abbreviations like this one."
+  },
+  {
+   "img": "site/img/rx3.webp",
+   "alt": "Handwritten training prescription for a 72-year-old, in difficult writing",
+   "options": [
+    "Digoxin 25 mg, once a day",
+    "Digoxin 2.5 mg, once a day",
+    "Digoxin 0.25 mg, once a day"
+   ],
+   "right": 2,
+   "why": "There is a point before the 25, and it is easy to miss. That is why a dose should be written 0.25, never .25."
+  }
+ ]
+}</script>
+<script type="module" src="site/try.js"></script>
+</body>
+</html>
