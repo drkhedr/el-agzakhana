@@ -118,8 +118,8 @@ export function glow(top = '#fff1d2', bot = '#8f7a5c') { const c = canvas(16, 25
 export function blob() { const c = canvas(128, 128), g = c.getContext('2d'), l = g.createRadialGradient(64, 64, 6, 64, 64, 64); l.addColorStop(0, 'rgba(0,0,0,.62)'); l.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = l; g.fillRect(0, 0, 128, 128); return c; }
 
 // ---------- prescriptions ----------
-const HANDS = [['Patrick Hand', 'Kalam'], ['Caveat', 'Nothing You Could Do', 'Reenie Beanie'], ['Homemade Apple', 'La Belle Aurore', 'Cedarville Cursive']];
-const SIZE = { 'Patrick Hand': 62, Kalam: 56, Caveat: 74, 'Nothing You Could Do': 56, 'Reenie Beanie': 82, 'Homemade Apple': 46, 'La Belle Aurore': 68, 'Cedarville Cursive': 54, 'Aref Ruqaa': 52, 'Mrs Saint Delafield': 90 };
+const HANDS = [['Patrick Hand', 'Kalam'], ['Caveat', 'Nothing You Could Do', 'Reenie Beanie'], ['Homemade Apple', 'La Belle Aurore', 'Kristi', 'Mr De Haviland', 'Herr Von Muellerhoff']];
+const SIZE = { 'Patrick Hand': 62, Kalam: 56, Caveat: 74, 'Nothing You Could Do': 56, 'Reenie Beanie': 82, 'Homemade Apple': 46, 'La Belle Aurore': 68, Kristi: 78, 'Mr De Haviland': 88, 'Herr Von Muellerhoff': 82, 'Aref Ruqaa': 52, 'Mrs Saint Delafield': 90 };
 export const FONTS = [...HANDS.flat(), 'Aref Ruqaa', 'Mrs Saint Delafield'];
 
 function write(g, text, x, y, font, max, mess, ink, r, rtl) {
@@ -131,6 +131,35 @@ function write(g, text, x, y, font, max, mess, ink, r, rtl) {
   const a = r() * 6, b = r() * 6, X = rtl ? x + max - w : x;
   g.save(); g.translate(X, y); g.rotate((r() - .6) * .012 * (mess + 1));
   for (let i = 0; i < o.width; i += 2) { const dy = Math.sin(i * .011 + a) * 1.7 * mess + Math.sin(i * .037 + b) * .8 * mess, k = 1 + Math.sin(i * .017 + b) * .03 * mess; g.globalAlpha = .84 + .16 * Math.sin(i * .05 + a); g.drawImage(o, i, 0, 2, o.height, i - pad, -size * 1.9 * k + dy, 2.4, o.height * k); }
+  g.restore();
+}
+// Expert handwriting: long words shrink into a scribble after their first letters, letters bump and lean, and the line climbs or drops.
+// Numbers, decimal points and short abbreviations keep their full shape, because a player must be able to read them and never guess.
+const THIN = { 'Mr De Haviland': 1.5, 'Herr Von Muellerhoff': 1.5, 'La Belle Aurore': .5, Kristi: .3 };
+function scrawl(g, text, x, y, font, max, ink, r, bad) {
+  const m = canvas(1, 1).getContext('2d'); let size = SIZE[font] * (.95 + r() * .12), at = 0; m.font = `${size}px "${font}"`;
+  const glyphs = [];
+  for (const word of text.match(/\S+\s*/g)) {
+    const core = word.trim(), long = /^[A-Za-z]{5,}$/.test(core), end = core.length - 1, tilt = (r() - .5) * .05; let used = 0;
+    for (let i = 0; i <= end; i++) {
+      const to = m.measureText(word.slice(0, i + 1)).width, w = to - used, fade = long ? Math.max(0, i - 1) / (end - 1) : 0, letter = /[a-z]/i.test(core[i]);
+      if (core[i] === '/') { glyphs.push({ slash: size * .4, x: at }); at += size * .46; used = to; continue; }
+      glyphs.push({ c: core[i], x: at, sx: 1 - fade * bad * .4, sy: (1 - fade * bad) * (letter && i ? .92 + r() * .16 : 1), dy: letter ? (r() - .5) * size * .1 : 0, a: tilt + (letter ? (r() - .5) * .2 : 0) + fade * .1, dot: core[i] === '.' && /\d/.test(core[i + 1] || '') });
+      at += w * (1 - fade * bad * .5) * (letter && i ? .95 : 1); used = to;
+    }
+    if (long && r() > .3) { const tail = 16 + r() * 34; glyphs.push({ tail, x: at }); at += tail * .7; }
+    at += Math.max(size * .26, m.measureText(' ').width * (.75 + r() * .3));
+  }
+  const k = Math.min(1, max / at), climb = (r() - .6) * .075, a = r() * 6;
+  g.save(); g.translate(x, y); g.rotate(climb); g.scale(k, k); g.fillStyle = g.strokeStyle = ink; g.lineCap = g.lineJoin = 'round'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.font = `${size}px "${font}"`;
+  for (const q of glyphs) {
+    const wave = Math.sin(q.x * .012 + a) * 4; g.globalAlpha = .86 + .14 * Math.sin(q.x * .05 + a);
+    if (q.tail) { g.lineWidth = 2.2; g.beginPath(); g.moveTo(q.x - 5, wave - 3); g.quadraticCurveTo(q.x + q.tail * .4, wave + 5, q.x + q.tail, wave - 5); g.stroke(); continue; }
+    if (q.slash) { g.lineWidth = Math.max(2.4, size * .035); g.beginPath(); g.moveTo(q.x, wave + size * .12); g.lineTo(q.x + q.slash, wave - size * .62); g.stroke(); continue; }
+    if (q.dot) { g.beginPath(); g.arc(q.x + m.measureText('.').width / 2, wave - size * .03, size * .055, 0, 7); g.fill(); continue; }
+    g.save(); g.translate(q.x, wave + q.dy); g.rotate(q.a); g.scale(q.sx, q.sy); g.fillText(q.c, 0, 0); if (THIN[font]) { g.lineWidth = THIN[font]; g.strokeText(q.c, 0, 0); }
+    g.restore();
+  }
   g.restore();
 }
 export function drawRx(cs, scale = 1) {
@@ -147,8 +176,10 @@ export function drawRx(cs, scale = 1) {
   g.font = `400 22px ${UI}`; g.fillStyle = '#6a6459'; g.textAlign = 'left'; g.fillText('Name', 52, 186); g.fillText('Age', 690, 186);
   write(g, cs.name[0], 140, 188, 'Patrick Hand', 500, .4, ink, r); write(g, cs.ag ? cs.ag[0] : `${cs.age}`, 752, 188, 'Patrick Hand', 160, .4, ink, r);
   g.fillStyle = tint; g.font = 'italic 700 92px Georgia, "Times New Roman", serif'; g.fillText('R', 52, 304); g.lineWidth = 7; g.strokeStyle = tint; g.beginPath(); g.moveTo(88, 262); g.lineTo(136, 322); g.moveTo(134, 270); g.lineTo(92, 322); g.stroke();
-  let y = 312; const gap = cs.it.length > 1 ? 232 : 250;
+  if (cs.hx) { g.font = `400 22px ${UI}`; g.fillStyle = '#6a6459'; g.fillText('Notes', 190, 236); g.save(); g.translate(262, 238); g.scale(.72, .72); write(g, cs.hx, 0, 0, 'Patrick Hand', 900, .4, ink, r); g.restore(); }
+  let y = cs.hx ? 322 : 312; const gap = cs.it.length > 1 ? 232 : 250;
   cs.it.forEach((it, i) => {
+    if (cs.lv === 2) { scrawl(g, it.h, 180, y + 8, font, 720, ink, r, .66); scrawl(g, it.s, 215, y + 106, font, 715, ink, r, .5); y += gap; return; }
     write(g, it.h, 180, y, font, 720, mess, ink, r);
     if (it.arw) write(g, it.s, 200, y + 98, 'Aref Ruqaa', 720, mess * .7, ink, r, true); else write(g, it.s, 220, y + 96, font, 710, mess, ink, r);
     y += gap;
