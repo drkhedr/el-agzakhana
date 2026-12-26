@@ -1,6 +1,5 @@
 {
-  // Cloudflare Workers publishes the public/ folder as a static site. worker/ answers only /api/, the leaderboard.
-  // The leaderboard's storage is created by the first deploy, so there is nothing to set up in the dashboard.
+  // Cloudflare Workers publishes the public/ folder as a static site. Only /api/* runs code, from worker/. There is no build step.
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "el-agzakhana",
   "main": "worker/index.js",
@@ -11,9 +10,10 @@
     "not_found_handling": "404-page",
     "run_worker_first": ["/api/*"]
   },
+  // Storage. The deploy creates it, so nothing has to be set up in the Cloudflare dashboard.
   "durable_objects": {
-    "bindings": [{ "name": "LEADERBOARD", "class_name": "Leaderboard" }]
+    "bindings": [{ "name": "FEEDBACK", "class_name": "Feedback" }, { "name": "LEADERBOARD", "class_name": "Leaderboard" }]
   },
   // Applied in order by the deploy. Add new ones at the end and never change one that has gone live.
-  "migrations": [{ "tag": "leaderboard-1", "new_sqlite_classes": ["Leaderboard"] }]
+  "migrations": [{ "tag": "feedback-1", "new_sqlite_classes": ["Feedback"] }, { "tag": "leaderboard-1", "new_sqlite_classes": ["Leaderboard"] }]
 }
