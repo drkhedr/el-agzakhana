@@ -14,7 +14,7 @@ Developed by [drkhedr.com](https://drkhedr.com).
 
 | Folder | What it holds |
 | --- | --- |
-| `public/` | The website. Cloudflare Pages publishes this folder as it is. |
+| `public/` | The website. Cloudflare publishes this folder as it is. |
 | `public/index.html`, `public/ar/` | Landing page in English and in Arabic |
 | `public/play/` | The game (`data.js` holds the medicines, cases and all text) |
 | `public/site/` | Styles, fonts and pictures of the landing page |
@@ -22,11 +22,15 @@ Developed by [drkhedr.com](https://drkhedr.com).
 
 There is no build step.
 
-## Publish on Cloudflare Pages
+## Publish on Cloudflare
 
-1. In the Cloudflare dashboard, open **Workers & Pages**, create a **Pages** project and connect this GitHub repository.
-2. Production branch: `main`. Framework preset: **None**. Build command: leave empty. Build output directory: `public`.
-3. Save and deploy. Every later push to `main` updates the site.
+The site runs on Cloudflare Workers as static files. `wrangler.jsonc` tells Cloudflare to publish `public/`.
+
+1. In the Cloudflare dashboard, open **Workers & Pages**, choose **Create application** and import this GitHub repository.
+2. Keep the settings Cloudflare suggests: build command empty, deploy command `npx wrangler deploy`, root directory `/`.
+3. Deploy. Every later push to `main` updates the site.
+
+If the project in Cloudflare is not called `el-agzakhana`, change `name` in `wrangler.jsonc` to match it.
 
 When the site has its final address, change `og:image` and the two `alternate` links in `public/index.html` and `public/ar/index.html` to full `https://` addresses, so link previews work in every app.
 
