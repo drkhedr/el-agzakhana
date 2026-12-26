@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers publishes the public/ folder as a static site. There is no Worker code and no build step.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "el-agzakhana",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page"
+  }
+}
