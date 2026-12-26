@@ -1,0 +1,11 @@
+.inbox{max-width:720px;margin:0 auto;padding:28px 18px calc(40px + env(safe-area-inset-bottom,0px));display:grid;gap:18px}
+.inbox nav{display:flex;flex-wrap:wrap;gap:8px}
+.inbox button{font:600 15px/1.3 Alexandria,"Segoe UI",Tahoma,sans-serif;min-height:44px;padding:8px 16px;border-radius:12px;border:2px solid var(--cobalt);background:#fff;color:var(--cobalt);cursor:pointer}
+.inbox nav [aria-pressed=true]{background:var(--cobalt);color:#fff}
+.inbox ul{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.inbox li{background:#fff;border:2px solid #cdd5ea;border-radius:16px;padding:16px 18px;display:grid;gap:10px}
+.inbox li p{white-space:pre-wrap;overflow-wrap:anywhere}
+.inbox small{color:var(--mute);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.inbox .kind{font-weight:700}.inbox .bug{color:var(--label)}
+.inbox .row{display:flex;gap:8px}.inbox .del{border-color:var(--label);color:var(--label)}.inbox .sure{background:var(--label);color:#fff}
+#state:empty{display:none}

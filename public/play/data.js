@@ -525,6 +525,8 @@ export const TX = {
   best: ['Best', 'الأفضل'], ready: ['Start', 'ابدأ'], loading: ['Setting up the pharmacy', 'جارٍ تجهيز الصيدلية'],
   credits: ['3D people: Microsoft Rocketbox (MIT). Chair and plant: Khronos glTF samples (chair CC0; plant © 2024 Darmstadt Graphics Group GmbH, by Eric Chadwick and Rico Cilliers, CC BY 4.0, simplified). Surfaces: Poly Haven (CC0). Engine: three.js (MIT).', 'الأشخاص: Microsoft Rocketbox (MIT). الكرسي والنبات: عينات Khronos glTF (الكرسي CC0، والنبات © 2024 Darmstadt Graphics Group GmbH من عمل Eric Chadwick وRico Cilliers برخصة CC BY 4.0 مع تبسيطه). الخامات: Poly Haven ‏(CC0). المحرك: three.js ‏(MIT).'],
   dev: ['Developed by', 'تطوير'],
+  // If the site moves, change this address too. It is a full address because the game also runs outside the site.
+  site: ['https://el-agzakhana.drkhedr.workers.dev/', 'https://el-agzakhana.drkhedr.workers.dev/ar/'], news: ['What’s new', 'إيه الجديد'], tell: ['Ask for a feature or report a bug', 'اطلب ميزة أو بلّغ عن مشكلة'],
   law: ['For learning purposes only', 'للتعلّم فقط'],
   law1: ['This game is a learning exercise. It is not medical advice, a drug reference or a dispensing tool. Patients, doctors and prescriptions are invented, and doses, prices and advice may contain mistakes or be out of date.', 'هذه اللعبة تمرين تعليمي. ليست نصيحة طبية ولا مرجعًا دوائيًا ولا أداة لصرف الدواء. المرضى والأطباء والروشتات من وحي الخيال، وقد تحتوي الجرعات والأسعار والنصائح على أخطاء أو معلومات قديمة.'],
   law2: ['Never use it to treat, advise or dispense to a real person.', 'لا تستخدمها أبدًا لعلاج شخص حقيقي أو نصحه أو صرف دواء له.'],
