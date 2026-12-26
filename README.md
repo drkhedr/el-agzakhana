@@ -17,15 +17,16 @@ Developed by [drkhedr.com](https://drkhedr.com).
 | `public/` | The website. Cloudflare publishes this folder as it is. |
 | `public/index.html`, `public/ar/` | Landing page in English and in Arabic |
 | `public/play/` | The game (`data.js` holds the medicines, cases and all text) |
-| `worker/` | The leaderboard server, which answers only `/api/` |
 | `public/site/` | Styles, fonts and pictures of the landing page |
+| `public/inbox/` | Private page where the developer reads players’ messages |
+| `worker/` | The small server part: stores feature requests, bug reports and the leaderboard |
 | `brand/` | Brand guide, logos, app icons and social pictures. Not published with the site. |
 
 There is no build step.
 
 ## Publish on Cloudflare
 
-The site runs on Cloudflare Workers as static files, with a small Worker for the leaderboard. `wrangler.jsonc` tells Cloudflare to publish `public/` and creates the leaderboard's storage (a Durable Object) on the first deploy.
+The site runs on Cloudflare Workers. `wrangler.jsonc` tells Cloudflare to publish `public/`, to send `/api/*` to `worker/`, and to create the storage for messages and the leaderboard. Nothing has to be set up in the dashboard.
 
 1. In the Cloudflare dashboard, open **Workers & Pages**, choose **Create application** and import this GitHub repository.
 2. Keep the settings Cloudflare suggests: build command empty, deploy command `npx wrangler deploy`, root directory `/`.
@@ -33,7 +34,21 @@ The site runs on Cloudflare Workers as static files, with a small Worker for the
 
 If the project in Cloudflare is not called `el-agzakhana`, change `name` in `wrangler.jsonc` to match it.
 
-Live at <https://el-agzakhana.drkhedr.workers.dev/>. If the site moves, change this address in `public/index.html`, `public/ar/index.html` and `public/play/index.html`, so link previews keep working.
+Live at <https://el-agzakhana.drkhedr.workers.dev/>. If the site moves, change this address in `public/index.html`, `public/ar/index.html`, `public/play/index.html` and `public/play/data.js` (`site`), so link previews and the game's links keep working.
+
+## Change log
+
+The "What's new" section is written by hand in `public/index.html` and `public/ar/index.html`, newest first. Add a feature to both when players can use it.
+
+## Feature requests and bug reports
+
+The form on the landing page sends to `/api/feedback` (`worker/feedback.js`). It stores the text, the language and the time, plus the browser type for bug reports. It does not store network addresses. Limits: 1,000 characters, 5 messages an hour from one address, 300 a day.
+
+The developer reads messages at `/inbox/#key=…`. Only the SHA-256 of the key is in this repository. To change the key, for example if the link leaks, make a new long random one and replace `INBOX_KEY_SHA256`:
+
+```
+key=$(openssl rand -hex 32); echo "$key"; printf %s "$key" | sha256sum
+```
 
 ## Look at it on a computer
 
@@ -41,7 +56,7 @@ Live at <https://el-agzakhana.drkhedr.workers.dev/>. If the site moves, change t
 npx wrangler dev
 ```
 
-Then open the address it prints. Any plain web server on `public/` also works, without the leaderboard.
+Then open the address it prints. This runs the form and the leaderboard too, with their own local storage. Opening `public/` with any static file server also works, without them.
 
 ## Leaderboard
 
