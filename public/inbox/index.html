@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Player messages | El Agzakhana</title>
+<title>Private page | El Agzakhana</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
@@ -13,11 +13,25 @@
 </head>
 <body>
 <main class="inbox">
-<h1>Player messages</h1>
+<h1>Private page</h1>
+<nav class="parts"><a href="#messages" data-part="messages">Messages</a><a href="#names" data-part="names">Leaderboard names</a></nav>
+<section id="messages">
 <nav id="tabs"></nav>
 <p id="state" role="status">Loading…</p>
 <ul id="list"></ul>
+</section>
+<section id="names" hidden>
+<p id="nstate" role="status">Loading…</p>
+<h2>Players</h2>
+<p><b>Delete</b> takes the name and its scores off the leaderboard. <b>Delete and block</b> also refuses that name, and that player’s browser, from now on.</p>
+<ul id="players"></ul>
+<h2>Blocked by you</h2>
+<p>The game already refuses many offensive words in English and Arabic. Add any that got through.</p>
+<form id="word"><label for="w">Word to block</label><div class="row"><input id="w" dir="auto" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false"><button>Block</button></div></form>
+<ul id="blocked"></ul>
+</section>
 </main>
 <script type="module" src="inbox.js"></script>
+<script type="module" src="names.js"></script>
 </body>
 </html>

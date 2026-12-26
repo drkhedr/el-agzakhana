@@ -4,7 +4,7 @@ export { Feedback } from './feedback.js';
 export { Leaderboard } from './leaderboard.js';
 
 // Path to the storage binding that answers it (see wrangler.jsonc)
-const ROUTES = { '/api/feedback': 'FEEDBACK', '/api/board': 'LEADERBOARD', '/api/shift': 'LEADERBOARD', '/api/score': 'LEADERBOARD', '/api/me': 'LEADERBOARD' };
+const ROUTES = { '/api/feedback': 'FEEDBACK', '/api/board': 'LEADERBOARD', '/api/shift': 'LEADERBOARD', '/api/score': 'LEADERBOARD', '/api/me': 'LEADERBOARD', '/api/names': 'LEADERBOARD' };
 
 export default {
   async fetch(req, env) {
