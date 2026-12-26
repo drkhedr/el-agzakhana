@@ -80,6 +80,26 @@
 </ul>
 </section>
 
+<!-- Newest first. Add only what players can already use, in this page and in the Arabic one -->
+<section class="band news" id="new">
+<h2>What’s new</h2>
+<ol>
+<li><time datetime="2026-12-26">26 Dec 2026</time><div><h3>El Agzakhana opens its doors</h3><ul>
+<li>The game is open to everyone, on this website, with its new name and shop sign.</li>
+<li>You can now ask for a feature or report a bug <a href="#feedback">from this page</a>.</li>
+</ul></div></li>
+<li><time datetime="2026-12-25">25 Dec 2026</time><div><h3>Built before the opening</h3><ul>
+<li><b>A pharmacy that looks real.</b> 3D patients of different ages, walnut shelves, marble and brass.</li>
+<li><b>More patients.</b> 60 prescriptions and 29 walk-in patients.</li>
+<li><b>Infinity mode.</b> Rush hours, quiet spells, and jobs to do between patients.</li>
+<li><b>Patients without a prescription.</b> Ask the right questions, then recommend something or refer them.</li>
+<li><b>Cash.</b> Add up the bill and count out the change yourself.</li>
+<li><b>Out of stock.</b> Find an equivalent, or call the doctor.</li>
+<li><b>A fuller shelf.</b> 81 products, up from 40.</li>
+</ul></div></li>
+</ol>
+</section>
+
 <section class="band ask">
 <h2>Before you start</h2><div>
 <details><summary>Who is it for?</summary><p>Pharmacy students, new graduates and working pharmacists. The levels go from clear, single-medicine prescriptions to the ones people pass around the counter.</p></details>
@@ -90,13 +110,29 @@
 </div>
 </section>
 
+<section class="band tell" id="feedback">
+<div class="lead"><h2>What should we add or fix?</h2><p>Your message goes straight to the developer. You won’t get a reply, because we don’t ask who you are.</p></div>
+<form id="tell">
+<fieldset><legend>What is it about?</legend>
+<label><input type="radio" name="kind" value="idea" checked>Ask for a feature</label>
+<label><input type="radio" name="kind" value="bug">Report a bug</label></fieldset>
+<label class="q" for="msg" data-idea="What would you like the game to do?" data-bug="What went wrong, and what were you doing just before?">What would you like the game to do?</label>
+<textarea id="msg" name="text" rows="5" maxlength="1000" dir="auto" aria-describedby="keep"></textarea>
+<div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+<small id="keep">Please leave out names, phone numbers and anything about real patients. <span id="dev" hidden>With a bug report we also save your browser and device type, to help find the problem.</span></small>
+<button class="btn">Send</button>
+<p id="told" role="status"></p>
+<noscript>The form needs JavaScript.</noscript>
+</form>
+</section>
+
 <section class="band end">
 <img src="site/img/logo-on-cobalt.svg" width="3010" height="1520" alt="El Agzakhana الأجزخانة" loading="lazy">
 <h2>The next patient is at the counter</h2>
 <a class="btn" href="play/">Play now</a>
 </section>
 </main>
-<footer><nav><a href="ar/" lang="ar">عربي</a><a href="play/lib/CREDITS.txt">Credits and licences</a></nav><p><b>For learning purposes only.</b> Never use it to treat, advise or dispense to a real person.</p><p><b>Medicine names belong to their companies.</b> All medicine names and trademarks belong to the companies that own them, not to this game. They are used only to identify the products for learning. The game is independent and is not affiliated with, sponsored by or endorsed by any of these companies. The boxes are drawn for the game and are not the real packs.</p><span>Developed by <a href="https://drkhedr.com" rel="author"><bdi>drkhedr.com</bdi></a></span></footer>
+<footer><nav><a href="ar/" lang="ar">عربي</a><a href="play/lib/CREDITS.txt">Credits and licences</a><a href="#new">What’s new</a><a href="#feedback">Ask for a feature or report a bug</a></nav><p><b>For learning purposes only.</b> Never use it to treat, advise or dispense to a real person.</p><p><b>Medicine names belong to their companies.</b> All medicine names and trademarks belong to the companies that own them, not to this game. They are used only to identify the products for learning. The game is independent and is not affiliated with, sponsored by or endorsed by any of these companies. The boxes are drawn for the game and are not the real packs.</p><span>Developed by <a href="https://drkhedr.com" rel="author"><bdi>drkhedr.com</bdi></a></span></footer>
 <script type="application/json" id="rx">{
  "ask": "What should the patient get?",
  "yes": "Correct",
@@ -141,5 +177,14 @@
  ]
 }</script>
 <script type="module" src="site/try.js"></script>
+<script type="application/json" id="tellText">{
+ "sending": "Sending…",
+ "ok": "Thank you. Your message has been sent.",
+ "short": "Please write a few more words.",
+ "slow": "You’ve sent several messages. Please try again in an hour.",
+ "full": "We can’t take more messages today. Please try again tomorrow.",
+ "fail": "Your message wasn’t sent. Check your connection and try again. What you wrote is still here."
+}</script>
+<script type="module" src="site/feedback.js"></script>
 </body>
 </html>

@@ -10,3 +10,8 @@
 
 /site/fonts/*
   Cache-Control: public, max-age=2592000
+
+/inbox/*
+  Content-Security-Policy: default-src 'self'; frame-ancestors 'none'; base-uri 'none'
+  Referrer-Policy: no-referrer
+  X-Robots-Tag: noindex

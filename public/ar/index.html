@@ -80,6 +80,26 @@
 </ul>
 </section>
 
+<!-- Newest first. Add only what players can already use, in this page and in the English one -->
+<section class="band news" id="new">
+<h2>إيه الجديد؟</h2>
+<ol>
+<li><time datetime="2026-12-26">26 ديسمبر 2026</time><div><h3>الأجزخانة فتحت</h3><ul>
+<li>اللعبة بقت متاحة للكل على الموقع ده، باسمها ولافتتها الجديدة.</li>
+<li>دلوقتي تقدر تطلب ميزة أو تبلّغ عن مشكلة <a href="#feedback">من الصفحة دي</a>.</li>
+</ul></div></li>
+<li><time datetime="2026-12-25">25 ديسمبر 2026</time><div><h3>اللي اتعمل قبل الافتتاح</h3><ul>
+<li><b>صيدلية شكلها حقيقي.</b> مرضى ثلاثي الأبعاد من أعمار مختلفة، ورفوف خشب ورخام ونحاس.</li>
+<li><b>مرضى أكتر.</b> 60 روشتة و29 مريض من غير روشتة.</li>
+<li><b>الوضع اللا نهائي.</b> ساعات زحمة وساعات هدوء، وشغل تعمله بين المرضى.</li>
+<li><b>مرضى من غير روشتة.</b> اسأل الأسئلة الصح، وبعدين رشّح دواء أو حوّل المريض للدكتور.</li>
+<li><b>الدفع كاش.</b> اجمع الفاتورة وعدّ الباقي بنفسك.</li>
+<li><b>أدوية ناقصة.</b> هات البديل، أو اتصل بالدكتور.</li>
+<li><b>رف مليان أكتر.</b> 81 صنف بدل 40.</li>
+</ul></div></li>
+</ol>
+</section>
+
 <section class="band ask">
 <h2>قبل ما تبدأ</h2><div>
 <details><summary>اللعبة لمين؟</summary><p>لطلبة الصيدلة، والخريجين الجدد، والصيادلة اللي في الشغل. المستويات بتبدأ من روشتة واضحة فيها دواء واحد، لحد الروشتة اللي بتلف على كل اللي في الصيدلية.</p></details>
@@ -90,13 +110,29 @@
 </div>
 </section>
 
+<section class="band tell" id="feedback">
+<div class="lead"><h2>نضيف إيه أو نصلّح إيه؟</h2><p>رسالتك بتوصل للمطوّر على طول. مش هيوصلك رد، لأننا مش بنسألك أنت مين.</p></div>
+<form id="tell">
+<fieldset><legend>الرسالة عن إيه؟</legend>
+<label><input type="radio" name="kind" value="idea" checked>اطلب ميزة</label>
+<label><input type="radio" name="kind" value="bug">بلّغ عن مشكلة</label></fieldset>
+<label class="q" for="msg" data-idea="تحب اللعبة تعمل إيه؟" data-bug="إيه اللي حصل، وكنت بتعمل إيه قبلها؟">تحب اللعبة تعمل إيه؟</label>
+<textarea id="msg" name="text" rows="5" maxlength="1000" dir="auto" aria-describedby="keep"></textarea>
+<div class="hp" aria-hidden="true"><input name="website" tabindex="-1" autocomplete="off"></div>
+<small id="keep">من فضلك ماتكتبش أسماء ولا أرقام تليفونات ولا أي حاجة عن مرضى حقيقيين. <span id="dev" hidden>مع بلاغ المشكلة بنحفظ كمان نوع المتصفح والجهاز، عشان نعرف نلاقي السبب.</span></small>
+<button class="btn">ابعت</button>
+<p id="told" role="status"></p>
+<noscript>النموذج محتاج JavaScript.</noscript>
+</form>
+</section>
+
 <section class="band end">
 <img src="../site/img/logo-on-cobalt.svg" width="3010" height="1520" alt="El Agzakhana الأجزخانة" loading="lazy">
 <h2>المريض اللي بعده على الكاونتر</h2>
 <a class="btn" href="../play/?lang=ar">العب دلوقتي</a>
 </section>
 </main>
-<footer><nav><a href="../" lang="en">English</a><a href="../play/lib/CREDITS.txt">المصادر والتراخيص</a></nav><p><b>للتعلّم فقط.</b> لا تستخدمها أبدًا لعلاج شخص حقيقي أو نصحه أو صرف دواء له.</p><p><b>أسماء الأدوية ملك لشركاتها.</b> جميع أسماء الأدوية والعلامات التجارية ملك للشركات المالكة لها وليست ملكًا لهذه اللعبة، وتُستخدم فقط للتعريف بالمنتجات لغرض التعلّم. اللعبة مستقلة، ولا ترتبط بأي من هذه الشركات ولا ترعاها أو تعتمدها أي منها. العلب مرسومة خصيصًا للعبة وليست العبوات الحقيقية.</p><span>تطوير <a href="https://drkhedr.com" rel="author"><bdi>drkhedr.com</bdi></a></span></footer>
+<footer><nav><a href="../" lang="en">English</a><a href="../play/lib/CREDITS.txt">المصادر والتراخيص</a><a href="#new">إيه الجديد</a><a href="#feedback">اطلب ميزة أو بلّغ عن مشكلة</a></nav><p><b>للتعلّم فقط.</b> لا تستخدمها أبدًا لعلاج شخص حقيقي أو نصحه أو صرف دواء له.</p><p><b>أسماء الأدوية ملك لشركاتها.</b> جميع أسماء الأدوية والعلامات التجارية ملك للشركات المالكة لها وليست ملكًا لهذه اللعبة، وتُستخدم فقط للتعريف بالمنتجات لغرض التعلّم. اللعبة مستقلة، ولا ترتبط بأي من هذه الشركات ولا ترعاها أو تعتمدها أي منها. العلب مرسومة خصيصًا للعبة وليست العبوات الحقيقية.</p><span>تطوير <a href="https://drkhedr.com" rel="author"><bdi>drkhedr.com</bdi></a></span></footer>
 <script type="application/json" id="rx">{
  "ask": "المريض ياخد إيه؟",
  "yes": "صح",
@@ -141,5 +177,14 @@
  ]
 }</script>
 <script type="module" src="../site/try.js"></script>
+<script type="application/json" id="tellText">{
+ "sending": "جاري الإرسال…",
+ "ok": "شكرًا، رسالتك اتبعتت.",
+ "short": "اكتب كام كلمة كمان من فضلك.",
+ "slow": "بعت كذا رسالة ورا بعض. جرّب تاني بعد ساعة.",
+ "full": "مش هنقدر نستقبل رسايل تانية النهارده. جرّب بكرة.",
+ "fail": "الرسالة ماتبعتتش. راجع الاتصال وجرّب تاني. اللي كتبته لسه موجود."
+}</script>
+<script type="module" src="../site/feedback.js"></script>
 </body>
 </html>

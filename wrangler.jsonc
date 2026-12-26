@@ -1,10 +1,19 @@
 {
-  // Cloudflare Workers publishes the public/ folder as a static site. There is no Worker code and no build step.
+  // Cloudflare Workers publishes the public/ folder as a static site. Only /api/* runs code, from worker/. There is no build step.
   "$schema": "https://unpkg.com/wrangler/config-schema.json",
   "name": "el-agzakhana",
+  "main": "worker/index.js",
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "./public",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/api/*"]
+  },
+  // Storage. The deploy creates it, so nothing has to be set up in the Cloudflare dashboard.
+  "durable_objects": {
+    "bindings": [{ "name": "FEEDBACK", "class_name": "Feedback" }]
+  },
+  // Applied in order by the deploy. Add new ones at the end and never change one that has gone live.
+  "migrations": [{ "tag": "feedback-1", "new_sqlite_classes": ["Feedback"] }]
 }
