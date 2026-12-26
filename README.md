@@ -16,7 +16,7 @@ Developed by [drkhedr.com](https://drkhedr.com).
 | --- | --- |
 | `public/` | The website. Cloudflare publishes this folder as it is. |
 | `public/index.html`, `public/ar/` | Landing page in English and in Arabic |
-| `public/play/` | The game (`data.js` holds the medicines, cases and all text) |
+| `public/play/` | The game (`data.js` holds the medicines, cases and all text; `checks.js` the Expert patient check and the contraindication cases with their sources) |
 | `worker/` | The leaderboard server, which answers only `/api/` |
 | `public/site/` | Styles, fonts and pictures of the landing page |
 | `brand/` | Brand guide, logos, app icons and social pictures. Not published with the site. |

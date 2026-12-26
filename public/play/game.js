@@ -1,5 +1,6 @@
 import { PRODUCTS, KEEP, same, equals, BAYS, CASES, OTC, QS, CASH, GUIDE, TX, byId, FORMS, strAr, sigText, sigOptions, unitsNeeded, packsNeeded } from './data.js';
 import { drawRx, FONTS, seeded } from './textures.js';
+import { SAFEQ, safeQs, WHY } from './checks.js';
 import { saleValue } from './sales.js';
 import { NAME_MAX, tidyName, nameOk } from './names.js';
 import { ONLINE, SITE, ticket, board, postShift, leaveBoard } from './board.js';
@@ -77,12 +78,20 @@ const views = {
     const cls = (v, ok) => G.lv === 0 && v != null ? (v === ok ? 'ok' : 'no') : '';
     const crumbs = [r.name != null && `<button data-a="undo" data-v="0" class="${cls(r.sc[0], 'x' + byId[it.p].b)}">${ltr(brandOf(r.name.slice(1)))}</button>`, r.str != null && `<button data-a="undo" data-v="1" class="${cls(r.sc[1], byId[it.p].s)}">${ltr(str(r.str))}</button>`, r.sig != null && `<button data-a="undo" data-v="2" class="${cls(r.sc[2], o.true)}">${esc(sigText(o.sig[r.sig], lang))}</button>`].filter(Boolean).join('');
     const q = ['qName', 'qStr', 'qSig'][step];
-    const list = step === 0 ? o.name.map(n => `<button data-a="ans" data-v="x${n}">${ltr(brandOf(n))}</button>`) : step === 1 ? [...o.str.map(n => `<button data-a="ans" data-v="${n}">${ltr(str(n))}</button>`), ...(G.lv === 2 ? [`<button class="call" data-a="call">${t('callDr')}</button>`] : [])] : step === 2 ? o.sig.map((n, i) => `<button data-a="ans" data-v="${i}">${esc(sigText(n, lang))}</button>`) : [];
+    const list = step === 0 ? o.name.map(n => `<button data-a="ans" data-v="x${n}">${ltr(brandOf(n))}</button>`) : step === 1 ? [...o.str.map(n => `<button data-a="ans" data-v="${n}">${ltr(str(n))}</button>`)] : step === 2 ? o.sig.map((n, i) => `<button data-a="ans" data-v="${i}">${esc(sigText(n, lang))}</button>`) : [];
     const last = s.k === c.it.length - 1;
     show(`<div class="paper" tabindex="0" role="button" data-a="zoom" aria-label="${t('zoom')}"></div>
       <div style="display:grid;gap:10px"><div class="head"><h2>${c.it.length > 1 ? `${t('med')} ${s.k + 1}/${c.it.length}. ` : ''}${done ? '' : t(q)}</h2></div>${crumbs ? `<div class="crumbs">${crumbs}</div>` : ''}${s.msg ? `<div class="note ${s.msg[0]}">${s.msg[1]}</div>` : ''}
-      ${done ? `<button class="main" data-a="${last ? 'shelf' : 'nextItem'}">${last ? t('toShelf') : t('next')}</button>` : `<div class="opts ${step === 2 ? 'one' : ''}">${list.join('')}</div>`}${step === 0 ? `<small>${t('zoom')}</small>` : ''}</div>`, 'read');
+      ${done ? `<button class="main" data-a="${!last ? 'nextItem' : s.chk ? 'safe' : 'shelf'}">${t(!last ? 'next' : s.chk ? 'toSafe' : 'toShelf')}</button>` : `<div class="opts ${step === 2 ? 'one' : ''}">${list.join('')}${G.lv === 2 ? `<button class="call" data-a="call">${t('callRead')}</button>` : ''}</div>`}${step === 0 ? `<small>${t('zoom')}</small>` : ''}</div>`, 'read');
     sheet.querySelector('.paper').append(rxCanvas);
+  },
+  safe() {
+    const c = cs(), s = G.s, k = s.chk, qs = safeQs(c), left = qs.filter(i => !k.asked.includes(i)), name = i => `${ltr(brandOf(s.read[i].name.slice(1)))} ${ltr(str(s.read[i].str))}`;
+    const doc = k.msg ? `<div class="note ${k.done ? 'ok' : ''}" role="status"><b>${t('drSays')}</b>${k.msg()}</div>` : '', rx = `<button class="alt" data-a="rx">${t('viewRx')}</button>`;
+    if (k.step) return show(`<div><h2>${t(k.step === 1 ? 'whichMed' : 'whyMed')}</h2>${k.step === 2 ? `<small>${name(k.med)}</small>` : ''}</div><div class="opts one">${k.step === 1 ? c.it.map((_, i) => `<button data-a="sMed" data-v="${i}">${name(i)}</button>`).join('') : Object.entries(WHY).map(([v, l]) => `<button data-a="sWhy" data-v="${v}">${esc(pick(l))}</button>`).join('')}</div><div class="row"><button class="alt" data-a="sBack">${t('cancel')}</button>${rx}</div>`);
+    if (k.done) return show(`${doc}${k.fixed ? orderNote() : ''}<div class="row">${rx}<button class="main" data-a="shelf">${t('toShelf')}</button></div>`);
+    show(`<div class="head"><div><h2>${t('safeT')}</h2><small>${t('safeN')}</small></div></div>${doc}${k.asked.length ? `<div class="chat said">${k.asked.map(i => `<div><small>${esc(pick(SAFEQ[i]))}</small><b>${esc(pick(c.sa[i]))}</b></div>`).join('')}</div>` : ''}
+      ${left.length ? `<div class="opts one">${left.map(i => `<button data-a="sq" data-v="${i}">${esc(pick(SAFEQ[i]))}</button>`).join('')}</div>` : ''}<div class="two"><button class="alt" data-a="sCall">${t('callChange')}</button><button class="main" data-a="asIs">${t('asWritten')}</button></div><div class="row">${rx}</div>`);
   },
   ask() {
     const c = cs(), s = G.s, left = 4 - s.asked.length, said = s.asked.map(i => `<div><small>${esc(pick(QS[i]))}</small><b>${esc(pick(c.a[i]))}</b></div>`).join('');
@@ -105,7 +114,7 @@ const views = {
   },
   pick() {
     const c = cs(), s = G.s, b = world.bay; hush();
-    show(`${c.say ? `<div class="row"><small style="flex:1">${esc(pick(c.say))}</small><button class="alt" data-a="toAsk">${t('backAsk')}</button></div>` : `<div class="tabs">${c.it.map((it, i) => { const r = s.read[i], g = s.given[i]; return `<button data-a="tab" data-v="${i}" class="${i === s.k ? 'on' : ''} ${g ? 'done' : ''}"><b>${ltr(brandOf(r.name.slice(1)).split(' (')[0])} ${ltr(str(r.str))}</b>${esc(sigText(s.opts[i].sig[r.sig], lang))}</button>`; }).join('')}</div>`}
+    show(`${c.say ? `<div class="row"><small style="flex:1">${esc(pick(c.say))}</small><button class="alt" data-a="toAsk">${t('backAsk')}</button></div>` : `<div class="tabs">${s.it.map((it, i) => { const r = it.was ? { name: 'x' + byId[it.p].b, str: byId[it.p].s } : s.read[i], g = s.given[i]; return `<button data-a="tab" data-v="${i}" class="${i === s.k ? 'on' : ''} ${g ? 'done' : ''}"><b>${ltr(brandOf(r.name.slice(1)).split(' (')[0])} ${ltr(str(r.str))}</b>${esc(sigText(it.was ? it.sig : s.opts[i].sig[r.sig], lang))}</button>`; }).join('')}</div>`}
       <div class="nav keep"><button data-a="bay" data-v="-1" aria-label="${t('prev')}" ${b === 0 ? 'disabled style="opacity:.35"' : ''}>${IC.left}</button><button class="bay" data-a="bays" dir="auto">${pick([BAYS[b].en, BAYS[b].ar])}</button><button data-a="bay" data-v="1" aria-label="${t('nextS')}" ${b === BAYS.length - 1 ? 'disabled style="opacity:.35"' : ''}>${IC.right}</button></div>
       ${c.say ? '' : `<div class="row"><button class="alt" data-a="rx">${t('viewRx')}</button><small>${t('swipe')}</small></div>`}`, 'mini');
   },
@@ -126,15 +135,15 @@ const views = {
       <div class="row"><button class="alt" data-a="rx">${t('viewRx')}</button><button class="main" data-a="hand">${t(s.given.some(g => g.id) ? 'toPay' : 'finish2')}</button></div>`);
   },
   result() {
-    const c = cs(), res = G.res[G.i], pts = res.pts, row = (ok, k, good, bad) => `<div class="${ok ? 'g' : 'r'}">${ok ? IC.ok : IC.no}<span>${t(k)}: ${ok ? `<strong>${good}</strong>` : `<strong>${bad}</strong>${good ? `${lang === 'ar' ? '،' : ','} ${t('should')} <strong>${good}</strong>` : ''}`}</span></div>`;
+    const c = cs(), res = G.res[G.i], pts = res.pts, K = res.chk, row = (ok, k, good, bad) => `<div class="${ok ? 'g' : 'r'}">${ok ? IC.ok : IC.no}<span>${t(k)}: ${ok ? `<strong>${good}</strong>` : `<strong>${bad}</strong>${good ? `${lang === 'ar' ? '،' : ','} ${t('should')} <strong>${good}</strong>` : ''}`}</span></div>`;
     const P = res.pay, paid = P ? `<div class="sc"><h2>${t('payB')}</h2>${row(P.ok[0], 'pTot', money(P.total), money(P.first))}${row(P.ok[1], 'pChg', money(P.cash - P.total), money(P.gave))}<small>${t('priceNote')}</small></div>` : '';
     if (c.say) { const miss = c.must.filter(i => !res.asked.includes(i)), dec = d => t(d === 'otc' ? 'recommend' : d), g = res.g && byId[res.g], why = g && !res.ok[2] && c.no?.[g.id];
       return show(`<div class="head"><h2>${t(res.safe ? pts === 100 ? 'perfect' : 'ok' : 'badOtc')}</h2><span class="pts"><bdi>${pts}%</bdi></span></div><div class="sc">${miss.length ? `<div class="r">${IC.no}<span>${t('missed')}: <strong>${miss.map(i => esc(pick(QS[i]))).join(' ')}</strong></span></div>` : row(true, 'oAsk', t('allAsked'))}${row(res.ok[1], 'oDec', dec(res.ok[1] ? res.dec : c.refer || 'otc'), dec(res.dec))}${g ? row(res.ok[2], 'oProd', res.ok[2] ? pname(g) : c.ok ? c.ok.map(i => pname(byId[i])).join(lang === 'ar' ? ' أو ' : ' or ') : '', pname(g)) : ''}${res.adv != null ? row(res.ok[3], 'oAdv', esc(pick(c.adv[0])), esc(pick(c.adv[res.adv]))) : ''}</div>
         ${g && !res.ok[2] ? `<p class="note no">${esc(why ? pick(why) : t('unsuit'))}</p>` : ''}<p class="note">${esc(pick(c.t))}</p>${paid}${soFar()}<button class="main" data-a="next">${t(G.inf ? 'next' : G.i + 1 < G.ids.length ? 'nextP' : 'finish')}</button>`); }
-    show(`<div class="head"><h2>${t(res.safe ? pts === 100 ? 'perfect' : 'ok' : 'bad')}</h2><span class="pts"><bdi>${pts}%</bdi></span></div>
-      ${c.it.map((it, i) => { const p = byId[it.p], m = res.items[i], g = byId[m.g.id], sub = m.out && byId[m.want], line = (ok, k, good, bad, sh) => `<div class="${ok ? 'g' : 'r'}">${ok ? IC.ok : IC.no}<span>${t(k)}: ${ok ? `<strong>${good}</strong>` : `<strong>${bad}</strong>، ${t('should')} <strong>${good}</strong>`.replace('،', lang === 'ar' ? '،' : ',')}</span></div>`;
-        const u = unitsNeeded(it.sig), un = p.f === 'susp' ? 'مل' : p.f === 'c' ? 'كبسولة' : 'قرص', uu = lang === 'ar' ? un : p.f === 'susp' ? 'ml' : FORMS[p.f].en;
-        return `<div class="sc"><h2>${pname(p)}</h2>${line(m.ok[0], 'sName', ltr(p.b), ltr(m.sc[0].slice(1)))}${line(m.ok[1], 'sStr', it.call ? t('callDr') : ltr(str(p.s)), m.sc[1] === 'call' ? t('callDr') : ltr(str(m.sc[1])))}${line(m.ok[2], 'sSig', esc(sigText(it.sig, lang)), esc(sigText(m.sig, lang)))}${line(m.ok[3], 'sProd', m.keep ? t('aside') : pname(sub || p), g ? pname(g) : t('aside'))}${m.out ? `<p class="note ${m.ok[3] ? 'ok' : 'no'}"><b>${pname(p)} ${t('wasOut')}</b>${m.keep ? esc(pick(KEEP[p.id])) : m.ok[3] ? `${pname(g)} ${t('eqOk')}` : t('eqNo')}</p>` : m.swap ? `<p class="note">${t('inStock')}</p>` : ''}${m.ok[3] && g ? line(m.ok[4], 'sQty', `${m.need} (${u} ${uu})`, `${m.g.q}`) : ''}<p class="note">${esc(it.t[lang])}</p></div>`; }).join('')}${paid}${soFar()}
+    show(`<div class="head"><h2>${t(res.safe ? pts === 100 ? 'perfect' : 'ok' : 'bad')}</h2><span class="pts"><bdi>${pts}%</bdi></span></div>${K ? `<div class="sc"><h2>${t('sChk')}</h2>${K.miss.length ? `<div class="r">${IC.no}<span>${t('missed')}: <strong>${K.miss.map(i => esc(pick(SAFEQ[i]))).join(' ')}</strong></span></div>` : row(true, 'chkAsk', t('chkAll'))}<div class="${K.dv === 1 ? 'g' : 'r'}">${K.dv === 1 ? IC.ok : IC.no}<span>${t('chkDec')}: <strong>${t(K.dec)}</strong></span></div></div>` : ''}
+      ${c.it.map((it, i) => { const p = byId[it.p], m = res.items[i], F = m.fix && byId[m.fix], g = byId[m.g.id], sub = m.out && byId[m.want], line = (ok, k, good, bad) => ok === .5 ? `<div class="g">${IC.ok}<span>${t(k)}: <strong>${good}</strong>${lang === 'ar' ? '،' : ','} ${t('half')}</span></div>` : `<div class="${ok ? 'g' : 'r'}">${ok ? IC.ok : IC.no}<span>${t(k)}: ${ok ? `<strong>${good}</strong>` : `<strong>${bad}</strong>، ${t('should')} <strong>${good}</strong>`.replace('،', lang === 'ar' ? '،' : ',')}</span></div>`;
+        const q = F || p, u = unitsNeeded(m.sigD || it.sig), un = q.f === 'susp' ? 'مل' : q.f === 'c' ? 'كبسولة' : 'قرص', uu = lang === 'ar' ? un : q.f === 'susp' ? 'ml' : FORMS[q.f].en;
+        return `<div class="sc"><h2>${pname(p)}</h2>${line(m.ok[0], 'sName', ltr(p.b), ltr(m.sc[0].slice(1)))}${line(m.ok[1], 'sStr', it.call ? t('callDr') : ltr(str(p.s)), m.sc[1] === 'call' ? t('callDr') : ltr(str(m.sc[1])))}${line(m.ok[2], 'sSig', esc(sigText(it.sig, lang)), esc(sigText(m.sig, lang)))}${line(m.ok[3], 'sProd', m.keep ? t('aside') : pname(sub || q), g ? pname(g) : t('aside'))}${m.out ? `<p class="note ${m.ok[3] ? 'ok' : 'no'}"><b>${pname(q)} ${t('wasOut')}</b>${m.keep ? esc(pick(KEEP[q.id])) : m.ok[3] ? `${pname(g)} ${t('eqOk')}` : t('eqNo')}</p>` : m.swap ? `<p class="note">${t('inStock')}</p>` : ''}${m.ok[3] && g ? line(m.ok[4], 'sQty', `${m.need} (${u} ${uu})`, `${m.g.q}`) : ''}<p class="note ${F ? 'no' : ''}">${esc(it.t[lang])}</p>${F ? `<p class="note"><b>${t(K.dec === 'dMiss' ? 'needCall' : 'changed')} ${pname(F)}</b>${esc(sigText(m.sigD, lang))}</p>` : ''}</div>`; }).join('')}${paid}${soFar()}
       <div class="row"><button class="alt" data-a="rx">${t('viewRx')}</button><button class="main" data-a="next">${t(G.inf ? 'next' : G.i + 1 < G.ids.length ? 'nextP' : 'finish')}</button></div>`);
   },
   quiet() {
@@ -154,13 +163,15 @@ const views = {
       <div class="row"><button class="alt" data-a="toQuiet">${t('stop')}</button><button class="main" data-a="tSend">${t('ordSend')}</button></div>`, 'mini');
   },
   end() {
-    const inf = G.inf; G.res = G.res.filter(Boolean); const all = G.res.flatMap(r => r.items), sc = Math.round(G.res.reduce((a, r) => a + r.pts, 0) / G.res.length), sk = ['sName', 'sStr', 'sSig', 'sProd', 'sQty'].map((k, i) => [k, Math.round(all.filter(m => m.ok[i]).length / all.length * 100)]).filter(() => all.length), ot = G.res.filter(r => r.otc), pays = G.res.filter(r => r.pay), om = [...new Map(ot.filter(r => r.pts < 100).map(r => [r.id, r])).values()].slice(-8),
-      _ = (ot.length && sk.push(['otcB', Math.round(ot.reduce((a, r) => a + r.pts, 0) / ot.length)]), pays.length && sk.push(['payB', Math.round(pays.reduce((a, r) => a + r.pay.ok.filter(Boolean).length * 50, 0) / pays.length)])), miss = [...new Map(all.filter(m => m.ok.includes(false)).map(m => [m.t, m])).values()].slice(-8);
+    const inf = G.inf; G.res = G.res.filter(Boolean); const all = G.res.flatMap(r => r.items), sc = Math.round(G.res.reduce((a, r) => a + r.pts, 0) / G.res.length), sk = ['sName', 'sStr', 'sSig', 'sProd', 'sQty'].map((k, i) => [k, Math.round(all.reduce((a, m) => a + +m.ok[i], 0) / all.length * 100)]).filter(() => all.length), ot = G.res.filter(r => r.otc), pays = G.res.filter(r => r.pay), om = [...new Map(ot.filter(r => r.pts < 100).map(r => [r.id, r])).values()].slice(-8),
+      ck = G.res.filter(r => r.chk), _ = (ck.length && sk.push(['sChk', Math.round(ck.reduce((a, r) => a + r.chk.v * 100, 0) / ck.length)]), ot.length && sk.push(['otcB', Math.round(ot.reduce((a, r) => a + r.pts, 0) / ot.length)]), pays.length && sk.push(['payB', Math.round(pays.reduce((a, r) => a + r.pay.ok.filter(Boolean).length * 50, 0) / pays.length)])), miss = [...new Map(all.filter(m => m.ok.includes(false)).map(m => [m.t, m])).values()].slice(-8);
     show(`<div class="head"><h2>${t('done')}</h2><span class="pts"><bdi>${sc}%</bdi></span></div>${inf ? `<div class="bill">${[['sServed', G.res.length], ['sSafe', G.res.filter(r => r.safe).length], ['sLost', inf.lost], ['sTask', inf.done], ['sTime', Math.max(1, Math.round(inf.t / 60))]].map(([k, v]) => `<div><span>${t(k)}</span><b><bdi>${v}</bdi></b></div>`).join('')}</div>${store.best?.inf ? `<small>${t('bestIs')}: <bdi>${store.best.inf}</bdi></small>` : ''}` : ''}<div class="bars">${sk.map(([k, v]) => `<div><span>${t(k)}</span><b><bdi>${v}%</bdi></b><u><i style="width:${v}%"></i></u></div>`).join('')}</div>${totals()}
       ${miss.length + om.length ? `<h2>${t('review')}</h2>${om.map(r => { const c = OTC.find(o => o.id === r.id); return `<p class="note"><b>${esc(pick(c.say))}</b>${esc(pick(c.t))}</p>`; }).join('')}${miss.map(m => `<p class="note"><b>${pname(byId[m.p])}</b>${esc(CASES.flatMap(c => c.it).find(i => i.t.en === m.t).t[lang])}</p>`).join('')}` : `<p>${t('none')}</p>`}
       <div class="row"><button class="alt" data-a="home">${t('menu')}</button><button class="main" data-a="start" data-v="${inf ? 'inf' : G.lv}">${t('again')}</button></div>`);
   },
 };
+// The doctor's new order replaces the contraindicated line. s.it holds what must be dispensed, c.it what was written
+const orderNote = () => G.s.it.filter(it => it.was).map(it => `<div class="note"><b>${t('newOrder')}</b><strong>${pname(byId[it.p])}</strong><br>${esc(sigText(it.sig, lang))}<br><small>${t('instead')} ${pname(byId[it.was])}</small></div>`).join('');
 const draw = () => views[scene]();
 const to = s => { scene = s; draw(); };
 
@@ -195,17 +206,18 @@ async function begin(near = false) {
   const shiftG = G; if (ONLINE && !G.tk) ticket().then(k => { shiftG.tk = k; if (G === shiftG && scene === 'end') draw(); }, () => { });
   const c = cs(), r = seeded(c.id + G.i + 'o'); held = null; world.drop(); world.setTray([]); world.setCash([]); world.setOut(G.inf ? G.inf.outs : [G.out?.[c.id]].filter(Boolean)); if (G.inf) G.lv = Math.max(1, c.lv); hush();
   if (c.say) { rxCanvas = null; G.s = { k: 0, asked: [], given: [null], order: shuffle([0, 1, 2], r) }; } else {
-  G.s = { k: 0, msg: null, read: c.it.map(() => ({ sc: [] })), given: c.it.map(() => null), opts: c.it.map(it => ({ name: shuffle([byId[it.p].b, ...it.names], r), str: it.st.slice().sort((a, b) => parseFloat(a) - parseFloat(b)), sig: sigOptions(it.sig, it.qd) })) };
+  G.s = { it: [...c.it], chk: c.sa ? { asked: [], calls: 0, step: 0 } : null, k: 0, msg: null, read: c.it.map(() => ({ sc: [] })), given: c.it.map(() => null), opts: c.it.map(it => ({ name: shuffle([byId[it.p].b, ...it.names], r), str: it.st.slice().sort((a, b) => parseFloat(a) - parseFloat(b)), sig: sigOptions(it.sig, it.qd) })) };
   // keep index 0 as the true directions, and shuffle only what is shown
   G.s.opts.forEach(o => { const order = shuffle([0, 1, 2, 3], r); o.true = order.indexOf(0); o.sig = order.map(i => o.sig[i]); });
   rxCanvas = drawRx(c, Math.min(2, (devicePixelRatio || 1) * .9 + .3)); }
   scene = 'meet'; draw(); world.front(1000); sfx.door();
   const me = G; await world.enter(kindOf(c), rxCanvas, near); if (G === me && !G.inf) { const n = ALL.find(x => x.id === G.ids[G.i + 1]); if (n) world.ready(kindOf(n)); } if (G === me && scene === 'meet') talk(c.say ? `${line('please')}${pick(c.say)}` : line(c.who === 'mother' ? 'child' : `hello${G.i % 3}`));
 }
-// Trainee: five prescriptions. Higher levels: three prescriptions and two patients without one
-const shift = lv => { const some = (list, n) => { const a = shuffle(list.filter(c => c.lv === lv)), f = a.find(c => canOut(c).length); return (f ? [f, ...a.filter(c => c !== f)] : a).slice(0, n).map(c => c.id); }; return lv ? shuffle([...some(CASES, 3), ...some(OTC, 2)]) : shuffle(some(CASES, 5)); };
+// Trainee: five prescriptions. Higher levels: three prescriptions and two patients without one.
+// In most Expert shifts one or two of the prescriptions hold a contraindicated medicine
+const shift = lv => { const some = (list, n) => { const a = shuffle(list.filter(c => c.lv === lv)), f = a.find(c => canOut(c).length); return (f ? [f, ...a.filter(c => c !== f)] : a).slice(0, n).map(c => c.id); }; const n = lv === 2 ? [0, 1, 1, 1, 2, 2][rnd(0, 5)] : 0; return lv ? shuffle([...some(CASES.filter(c => !c.bad), 3 - n), ...some(CASES.filter(c => c.bad), n), ...some(OTC, 2)]) : shuffle(some(CASES, 5)); };
 // One medicine per patient can be out of stock, if the shelves hold an equivalent or the doctor must decide
-const canOut = c => (c.it || []).filter(it => !it.call && (KEEP[it.p] || equals(it.p).length)).map(it => it.p);
+const canOut = c => (c.it || []).filter((it, i) => !it.call && c.bad?.k !== i && (KEEP[it.p] || equals(it.p).length)).map(it => it.p);
 
 // Infinity: patients arrive in waves, and between waves nobody comes. G.inf keeps the queue, the stock and the current task
 const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1)), stamp = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
@@ -262,10 +274,14 @@ function finishOtc() {
 }
 const done = safe => { hush(); world.setCash([]); world.mood(safe ? 'happy' : 'sad'); (safe ? sfx.good : sfx.bad)(); to('result'); world.front(700); if (safe && store.name) talk(line('thanks'), 2600); };
 function finish() {
-  const c = cs(), s = G.s, P = bill(), W = [15, 20, 20, 30, 15];
-  const items = c.it.map((it, i) => { const p = byId[it.p], r = s.read[i], g = s.given[i], out = isOut(it.p), keep = out && !!KEEP[it.p], eq = !!g.id && same(p, byId[g.id]), hit = keep ? !g.id : out ? eq : g.id === it.p, want = out && !keep ? (eq ? g.id : (equals(it.p).find(p => !isOut(p.id)) || equals(it.p)[0]).id) : it.p, need = packsNeeded(it.sig, byId[want]); return { out, keep, want, swap: !out && eq, p: it.p, t: it.t.en, r, g, need, sc: r.sc, sig: s.opts[i].sig[r.sc[2]], ok: [r.sc[0] === 'x' + p.b, r.sc[1] === (it.call ? 'call' : p.s), r.sc[2] === s.opts[i].true, hit, hit && (!g.id || g.q === need)] }; });
-  const pts = Math.round(items.reduce((a, m) => a + m.ok.reduce((x, o, j) => x + (o ? W[j] : 0), 0), 0) / items.length * (P ? .85 : 1) + (P ? P.ok[0] * 7 + P.ok[1] * 8 : 0)), safe = items.every((m, i) => (m.ok[3] || m.swap) && m.ok[2] && (m.ok[1] || !c.it[i].call));
-  G.res[G.i] = { pts, safe, items, pay: P, sale: sale(c.id, safe, items.filter(m => m.g.id && m.ok[3] && m.ok[4]).map(m => [m.g.id, m.g.q])) }; done(safe);
+  const c = cs(), s = G.s, P = bill(), W = [15, 20, 20, 30, 15], K = s.chk, half = (v, ok) => v === 'call' ? .5 : ok;
+  // d is what should be dispensed: the line as written, or the doctor's change. Without the call, a contraindicated line is never right
+  const items = c.it.map((it, i) => { const bad = c.bad?.k === i, d = bad ? c.bad.fix : it, p = byId[it.p], D = byId[d.p], r = s.read[i], g = s.given[i], out = isOut(d.p), keep = out && !!KEEP[d.p], eq = !!g.id && same(D, byId[g.id]), hit = (!bad || !!K.fixed) && (keep ? !g.id : out ? eq : g.id === d.p), want = out && !keep ? (eq ? g.id : (equals(d.p).find(p => !isOut(p.id)) || equals(d.p)[0]).id) : d.p, need = packsNeeded(d.sig, byId[want]); return { bad, fix: bad ? d.p : null, sigD: d.sig, out, keep, want, swap: !out && eq && (!bad || !!K.fixed), p: it.p, t: it.t.en, r, g, need, sc: r.sc, sig: r.sc[2] === 'call' ? it.sig : s.opts[i].sig[r.sc[2]], ok: [half(r.sc[0], r.sc[0] === 'x' + p.b), it.call ? r.sc[1] === 'call' : half(r.sc[1], r.sc[1] === p.s), half(r.sc[2], r.sc[2] === s.opts[i].true), hit, hit && (!g.id || g.q === need)] }; });
+  // The patient check is worth 20 points: 8 for asking everything, 12 for the decision
+  const chk = K && (() => { const qs = safeQs(c), miss = qs.filter(i => !K.asked.includes(i)), d = c.bad ? (K.spot ? [1, 'dSpot'] : K.fixed ? [.5, 'dLate'] : [0, 'dMiss']) : K.told ? [1, 'dTold'] : K.calls ? [.5, 'dOver'] : [1, 'dFine']; return { miss, dv: d[0], dec: d[1], v: (1 - miss.length / qs.length) * .4 + d[0] * .6 }; })();
+  // A contraindicated medicine that reaches the patient can never score more than 40
+  const pts = Math.min(chk?.dec === 'dMiss' ? 40 : 100, Math.round(items.reduce((a, m) => a + m.ok.reduce((x, o, j) => x + o * W[j], 0), 0) / items.length * ((P ? .85 : 1) - (K ? .2 : 0)) + (chk ? chk.v * 20 : 0) + (P ? P.ok[0] * 7 + P.ok[1] * 8 : 0))), safe = items.every((m, i) => (m.ok[3] || m.swap) && (m.ok[2] || m.bad) && (m.ok[1] || !c.it[i].call));
+  G.res[G.i] = { pts, safe, items, chk, pay: P, sale: sale(c.id, safe, items.filter(m => m.g.id && m.ok[3] && m.ok[4]).map(m => [m.g.id, m.g.q])) }; done(safe);
 }
 
 function picked(id) {
@@ -297,7 +313,24 @@ const act = {
     const tr = G.lv === 0; if (r.name == null) { r.sc[0] = v; r.name = tr ? 'x' + p.b : v; answered(v === 'x' + p.b, ltr(p.b)); } else if (r.str == null) { r.sc[1] = v; r.str = tr ? p.s : v; answered(v === p.s, ltr(str(p.s))); } else { r.sc[2] = +v; r.sig = tr ? s.opts[s.k].true : +v; answered(+v === s.opts[s.k].true, esc(sigText(it.sig, lang))); }
     draw(); sheet.querySelector('.opts button,.main')?.focus({ preventScroll: true });
   },
-  call() { const s = G.s, it = cs().it[s.k], p = byId[it.p], r = s.read[s.k]; r.sc[1] = 'call'; r.str = p.s; s.msg = [it.call ? 'ok' : '', `<b>${t('drSays')}</b>${t(it.call ? 'drYes' : 'drNo')} ${ltr(p.b)} ${ltr(str(p.s))}`]; sfx.ring(); draw(); },
+  // Calling because a word is unreadable is safe but costs half the marks for it. A missing strength must be called about
+  call() {
+    const s = G.s, it = cs().it[s.k], p = byId[it.p], r = s.read[s.k], msg = (k, v, cls = '') => { s.msg = [cls, `<b>${t('drSays')}</b>${t(k)} ${v}`]; }; sfx.ring();
+    if (r.name == null) { r.sc[0] = 'call'; r.name = 'x' + p.b; msg('drName', ltr(brandOf(p.b))); }
+    else if (r.str == null) { r.sc[1] = 'call'; r.str = p.s; msg(it.call ? 'drYes' : 'drNo', `${ltr(p.b)} ${ltr(str(p.s))}`, it.call ? 'ok' : ''); }
+    else { r.sc[2] = 'call'; r.sig = s.opts[s.k].true; msg('drSig', esc(sigText(it.sig, lang))); }
+    draw();
+  },
+  safe() { G.s.k = 0; G.s.msg = null; world.front(900); to('safe'); }, sq(v) { G.s.chk.asked.push(+v); sfx.tap(); draw(); const c = sheet.querySelector('.chat'); c?.lastElementChild.scrollIntoView({ block: 'nearest' }); },
+  asIs() { G.s.chk.as = true; act.shelf(); }, sCall() { const k = G.s.chk; k.msg = null; k.med = cs().it.length > 1 ? null : 0; k.step = k.med == null ? 1 : 2; sfx.tap(); draw(); }, sMed(v) { const k = G.s.chk; k.med = +v; k.step = 2; sfx.tap(); draw(); }, sBack() { G.s.chk.step = 0; draw(); },
+  // The first call decides the marks. After two wrong calls about a contraindicated medicine the doctor finds it alone, so nobody gets stuck
+  sWhy(v) {
+    const c = cs(), s = G.s, k = s.chk, B = c.bad, hit = B && k.med === B.k && B.why.includes(v), told = c.fine?.why.includes(v); k.calls++; k.step = 0; sfx.ring();
+    if (!B) { k.done = 1; k.told = told; k.msg = () => told ? esc(pick(c.fine.dr)) : t('drFine'); }
+    else if (hit || k.calls > 1) { k.done = 1; k.fixed = 1; k.spot = hit && k.calls === 1; s.it[B.k] = { ...c.it[B.k], ...B.fix, call: 0, was: c.it[B.k].p }; k.msg = () => `${hit ? '' : `${t('drSelf')} `}${esc(pick(B.dr))}`; }
+    else k.msg = () => t('drAgain');
+    draw(); sheet.scrollTop = 0;
+  },
   nextItem() { G.s.k++; G.s.msg = null; draw(); },
   shelf() { G.s.k = Math.max(0, G.s.given.findIndex(g => !g)); G.s.msg = null; world.shelf(world.bay, 1100); to('pick'); },
   bays() { open(`<h2>${t('bayList')}</h2><div class="opts one" style="margin-top:12px">${BAYS.map((b, i) => `<button data-a="jump" data-v="${i}" ${i === world.bay ? 'class="ok"' : ''}>${esc(b[lang])}</button>`).join('')}</div>`); }, jump(v) { dlg.close(); world.shelf(+v, 700); draw(); },
@@ -312,9 +345,9 @@ const act = {
   till(v) { const p = G.s.pay; if (p.hand.length < 24) p.hand.push(+v); p.hand.sort((a, b) => b - a); p.msg = null; sfx.tap(); draw(); }, untill(_, el) { G.s.pay.hand.splice(+el.dataset.i, 1); sfx.tap(); draw(); },
   give() { const p = G.s.pay, v = p.hand.reduce((a, b) => a + b, 0), ok = v === p.cash - p.total; if (!p.tries++) { p.gave = v; p.ok[1] = ok; } if (!ok && G.lv === 0 && p.tries < 2) { sfx.bad(); p.hand = []; p.msg = () => `${t('tryA')} ${t('hintC')}`; return draw(); } settle(); },
   tab(v) { G.s.k = +v; draw(); }, bay(v) { const b = Math.max(0, Math.min(BAYS.length - 1, world.bay + +v)); world.shelf(b, 450); draw(); },
-  rx() { open(`<div class="paper" tabindex="0" role="button" data-a="zoom" aria-label="${t('zoom')}"></div><button class="main" data-a="close">${t('close')}</button>`, 'rx'); dlg.querySelector('.paper').append(drawRx(cs(), 1.6)); },
+  rx() { open(`<div class="paper" tabindex="0" role="button" data-a="zoom" aria-label="${t('zoom')}"></div>${G.s?.it ? orderNote() : ''}<button class="main" data-a="close">${t('close')}</button>`, 'rx'); dlg.querySelector('.paper').append(drawRx(cs(), 1.6)); },
   q(v) { held.q = Math.max(1, Math.min(9, held.q + +v)); sfx.tap(); sheet.querySelector('output').textContent = held.q; }, put() { held = null; world.drop(); to('pick'); }, callOos() { G.s.outCall = true; sfx.ring(); draw(); },
-  aside() { const s = G.s, k = cs().it.findIndex(it => it.p === s.out); s.k = k < 0 ? s.k : k; held = { id: null, q: 0, aside: s.out }; act.add(); },
+  aside() { const s = G.s, k = s.it.findIndex(it => it.p === s.out); s.k = k < 0 ? s.k : k; held = { id: null, q: 0, aside: s.out }; act.add(); },
   add() { const s = G.s; s.given[s.k] = held; held = null; world.drop(); sfx.box(); if (cs().say) { world.setTray(s.given); if (cs().refer) return finishOtc(); world.front(900); return to('advise'); } const n = s.given.findIndex(g => !g); world.setTray(s.given.filter(g => g?.id)); if (n < 0) { world.desk(1000); to('check'); } else { s.k = n; to('pick'); } },
   change(v) { G.s.k = +v; world.shelf(byId[G.s.given[+v].id || G.s.given[+v].aside].bay, 1000); to('pick'); },
   hand: pay, next() { if (G.inf) { for (const g of G.s.given) if (g?.id && Math.random() < .35) runOut(g.id); return G.inf.line.length || G.inf.coming ? serve() : rest(); } if (G.i + 1 < G.ids.length) { G.i++; begin(); } else { const sc = Math.round(G.res.reduce((a, r) => a + r.pts, 0) / G.res.length); store.best = { ...store.best, [G.lv]: Math.max(sc, store.best?.[G.lv] || 0) }; save(); world.leave(); world.setTray([]); to('end'); } },
