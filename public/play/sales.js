@@ -1,5 +1,6 @@
 // What a sale is worth on the leaderboard. The game and the leaderboard server (worker/) both use this file,
 // so the server can work a total out again instead of trusting the number a browser sends.
+import './checks.js';
 import { KEEP, CASES, OTC, byId, same, packsNeeded } from './data.js';
 
 const find = id => CASES.find(c => c.id === id) || OTC.find(c => c.id === id);
@@ -10,7 +11,8 @@ const right = (it, id, q) => (id === it.p || (!KEEP[it.p] && same(byId[it.p], by
 export function saleValue(caseId, lines) {
   const c = find(caseId); if (!c || !Array.isArray(lines) || !lines.length || lines.some(l => !Array.isArray(l) || !Object.hasOwn(byId, l[0]))) return null;
   if (c.say) return lines.length === 1 && lines[0][1] === 1 && !c.refer && c.ok.some(k => k === lines[0][0] || same(byId[k], byId[lines[0][0]])) ? byId[lines[0][0]].egp : null;
-  const left = [...c.it]; let v = 0;
+  // A contraindicated line only counts as the medicine the doctor changed it to
+  const left = c.it.map((it, i) => c.bad?.k === i ? c.bad.fix : it); let v = 0;
   for (const [id, q] of lines) { const i = left.findIndex(it => right(it, id, q)); if (i < 0) return null; left.splice(i, 1); v += q * byId[id].egp; }
   return v;
 }
