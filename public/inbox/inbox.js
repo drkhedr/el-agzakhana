@@ -24,4 +24,4 @@ function draw() {
   }));
 }
 try { if (!key) throw new Error('key'); ({ list } = await call('GET')); draw(); } catch (e) { problem(e); }
-addEventListener('hashchange', () => location.reload());
+addEventListener('hashchange', () => { if (/key=/.test(location.hash)) location.reload(); });

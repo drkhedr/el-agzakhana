@@ -44,7 +44,7 @@ The "What's new" section is written by hand in `public/index.html` and `public/a
 
 The form on the landing page sends to `/api/feedback` (`worker/feedback.js`). It stores the text, the language and the time, plus the browser type for bug reports. It does not store network addresses. Limits: 1,000 characters, 5 messages an hour from one address, 300 a day.
 
-The developer reads messages at `/inbox/#key=…`. Only the SHA-256 of the key is in this repository. To change the key, for example if the link leaks, make a new long random one and replace `INBOX_KEY_SHA256`:
+The developer reads messages and manages leaderboard names at `/inbox/#key=…`. Only the SHA-256 of the key is in this repository. To change the key, for example if the link leaks, make a new long random one and replace `INBOX_KEY_SHA256` in `worker/request.js`:
 
 ```
 key=$(openssl rand -hex 32); echo "$key"; printf %s "$key" | sha256sum
@@ -62,7 +62,8 @@ Then open the address it prints. This runs the form and the leaderboard too, wit
 
 - The browser sends what was sold, not a total. The server works the total out from `public/play/data.js` and counts only the right medicine in the right quantity. It also checks that the shift took a believable time. Someone determined could still send a made-up but possible shift.
 - It keeps each player's best shift for each level, up to 200 players a level: the name, the total, the time and a random number that marks the player's browser. Nothing is sent until the player presses the post button, apart from a request for a start time when a shift begins.
-- **To remove an offensive name**, add it to `ANY` or `WORD` in `public/play/names.js` and push. It stops showing when the site updates.
+- **To remove a name**, open the private page (`/inbox/#key=…`, the same link as the messages) and choose **Leaderboard names**. You can delete a name, delete and block it, or block a word. It works at once.
+- `public/play/names.js` cleans names and refuses offensive words in English, Arabic and Arabic written in Latin letters. The server applies it to everything it receives. No filter catches everything, so look at the list now and then.
 - When you change prices or cases, scores already posted stay as they are.
 - If the leaderboard is down or over the free plan's daily limit, the game and the website keep working.
 
