@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>El Agzakhana brand guide</title>
+<meta name="claude:search" content="Brand guide for El Agzakhana, a 3D Egyptian pharmacy game. Shows the bilingual logo, app icon, cobalt, pistachio, amber and red palette, Rakkas and Alexandria type, taglines and voice, and how to use them.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Rakkas;src:url(fonts/rakkas-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Rakkas;src:url(fonts/rakkas-arabic-400-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Alexandria;font-weight:100 900;src:url(fonts/alexandria-latin-wght-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Alexandria;font-weight:100 900;src:url(fonts/alexandria-arabic-wght-normal.woff2) format("woff2");unicode-range:U+0600-06FF,U+FB50-FDFF,U+FE70-FEFC}
+:root{color-scheme:light;--g:max(20px,calc((100vw - 1100px)/2))}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#f6f9ff;color:#0f1f5c;font:16px/1.6 Alexandria,sans-serif;overflow-x:clip}
+h1,h2{font:400 clamp(34px,5vw,52px)/1.08 Rakkas,serif;margin:0}
+h3{margin:0;font-size:18px}
+p{margin:0;max-width:64ch}
+img{display:block;max-width:100%;height:auto}
+section,header{padding:clamp(56px,8vw,96px) var(--g);display:grid;gap:28px}
+header{background:#1b3a9c;color:#fff;justify-items:center;text-align:center}
+header img{width:min(620px,100%)}
+.two{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.two>div{display:grid;gap:12px;align-content:start}
+.tile{display:grid;place-items:center;padding:36px;min-height:240px;border-radius:8px}
+.tile img{max-height:170px;max-width:100%}
+.c{background:#1b3a9c}.w{background:#fff}.p{background:#cbe6d3}
+.pal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(50% - 0px,170px),1fr))}
+.pal div{min-height:210px;padding:18px;display:grid;align-content:end;gap:2px;font-size:14px}
+.pal b{font-size:17px}
+.r{font:400 clamp(44px,8vw,84px)/1.2 Rakkas,serif}
+.a{font-size:clamp(20px,3vw,28px);font-weight:600;line-height:1.5}
+.icons{display:flex;align-items:end;gap:22px;flex-wrap:wrap}
+.icons img{border-radius:22%}
+ul{margin:0;padding-inline-start:20px;display:grid;gap:8px;max-width:66ch}
+</style>
+</head>
+<body>
+<header><img src="logo/logo-on-cobalt.svg" alt="El Agzakhana الأجزخانة" width="3010" height="1520"><p>The old Egyptian word for a pharmacy, drawn like the painted signs above its door. Every dot in the name is a tablet, and the last pair is a capsule.</p></header>
+
+<section><h2>Logo</h2>
+<div class="two">
+<div><div class="tile w"><img src="logo/logo-on-light.svg" alt="Full logo on white"></div><h3>Full logo</h3><p>The first choice. On white and pale grounds the letters are cobalt and the tablets are red.</p></div>
+<div><div class="tile c"><img src="logo/logo-on-cobalt.svg" alt="Full logo on cobalt"></div><h3>On cobalt</h3><p>White letters and amber tablets. This is the shop-sign version, and it is the one inside the game.</p></div>
+<div><div class="tile w"><img src="logo/logo-black.svg" alt="Black logo"></div><h3>One colour</h3><p>For stamps, forms and single-colour printing.</p></div>
+<div><div class="tile p"><img src="logo/arabic-on-light.svg" alt="Arabic name alone"></div><h3>Arabic alone</h3><p>For Arabic screens and posts.</p></div>
+<div><div class="tile w"><img src="logo/english-on-light.svg" alt="English name alone"></div><h3>English alone</h3><p>For English screens and for places where Arabic cannot be shown.</p></div>
+<div><div class="tile c"><img src="logo/mark-on-cobalt.svg" alt="The symbol"></div><h3>Symbol</h3><p>The final letter of the name, ة, with a capsule for its two dots. Use it where the full name will not fit.</p></div>
+</div>
+<ul><li>Leave clear space around the logo at least as wide as one tablet, on every side.</li><li>Keep the full logo at 120 px wide or more on screen, or 30 mm in print. Below that, use the symbol.</li><li>Do not redraw the tablets as plain dots, add outlines or shadows, or stretch it.</li><li>On photographs, put it on a cobalt sign panel first.</li></ul>
+</section>
+
+<section class="p"><h2>App icon</h2><div class="icons"><img src="icons/app-icon-512.png" width="180" height="180" alt="App icon, large"><img src="icons/app-icon-180.png" width="90" height="90" alt="App icon, medium"><img src="icons/app-icon-180.png" width="48" height="48" alt="App icon, small"><img src="icons/app-icon-32.png" width="32" height="32" alt="App icon, smallest"></div><p>The files are square, because phones and app stores round the corners themselves.</p></section>
+
+<section><h2>Colour</h2><p>Enamel street signs, cobalt pharmacy bottles, pistachio shop walls, amber syrup and the red “external use” label.</p>
+<div class="pal">
+<div style="background:#1b3a9c;color:#fff"><b>Cobalt</b>#1B3A9C<span>Leads: signs, large areas</span></div>
+<div style="background:#0f1f5c;color:#fff"><b>Night</b>#0F1F5C<span>Text, footers</span></div>
+<div style="background:#f6f9ff"><b>Enamel</b>#F6F9FF<span>Page background</span></div>
+<div style="background:#cbe6d3"><b>Pistachio</b>#CBE6D3<span>Second ground, correct answers</span></div>
+<div style="background:#f5a81c"><b>Amber</b>#F5A81C<span>Tablets on cobalt, small details</span></div>
+<div style="background:#d02533;color:#fff"><b>Label red</b>#D02533<span>Main button, warnings</span></div>
+</div><p>Put night text on amber and pistachio, never white. Keep red for the one main action and for the training notice.</p></section>
+
+<section style="background:#fff"><h2>Type</h2>
+<div class="two"><div><div class="r">Can you read it?</div><div class="r" lang="ar" dir="rtl">تعرف تقراه؟</div><h3>Rakkas, for headings</h3><p>Lettering in the spirit of old Egyptian film posters. Use it large and in short lines, never for doses or instructions.</p></div>
+<div><div class="a">One tablet, twice a day, after food</div><div class="a" lang="ar" dir="rtl">قرص واحد مرتين يوميًا بعد الأكل</div><h3>Alexandria, for everything else</h3><p>Clear in both languages, with numbers that are hard to mix up. Regular for text, bold for buttons. Both typefaces are free under the SIL Open Font License.</p></div></div></section>
+
+<section><h2>Words</h2>
+<div class="two"><div><h3>Tagline</h3><p class="a">Can you read the doctor’s handwriting?</p><p class="a" lang="ar" dir="rtl">تعرف تقرا خط الدكتور؟</p></div>
+<div><h3>One-line description</h3><p>A 3D pharmacy game: read the prescription, find the right pack, give the right change.</p><p lang="ar" dir="rtl">لعبة صيدلية ثلاثية الأبعاد: اقرأ الروشتة، وهات العلبة الصح، واحسب الباقي.</p></div></div>
+<ul><li>Write like a friendly senior colleague at the counter: short, warm and exact.</li><li>Use everyday Egyptian Arabic for headings and invitations, and plain standard Arabic for warnings and clinical text.</li><li>In English write “El Agzakhana”, both words with a capital. In Arabic write الأجزخانة.</li><li>Always write a dose in full: 0.25 mg, never .25 mg.</li><li>Say “for training only” wherever the game is offered. Do not claim approval, reviews or player numbers that do not exist.</li></ul></section>
+
+<section class="c" style="color:#fff"><h2>In use</h2><img src="shop.webp" width="2000" height="1125" alt="The El Agzakhana sign above the door inside the game"><p>Marketing pictures use generic medicine names on the boxes. Keep real brand names and packs out of adverts and social posts.</p>
+<div class="two"><img src="social/post-1080x1080.png" width="1080" height="1080" alt="Square social post"><img src="social/link-preview-1200x630.png" width="1200" height="630" alt="Link preview picture"></div></section>
+</body>
+</html>

@@ -1,0 +1,5 @@
+three.js r180, MIT, see LICENSE.txt
+People and movement: Microsoft Rocketbox avatars, Copyright (c) 2020 Microsoft, MIT License (same terms as LICENSE.txt). glTF conversion by ch-bas/rocketbox-threejs, MIT. Reduced for this game.
+Chair: SheenChair, Khronos glTF Sample Assets, CC0.
+Plant: DiffuseTransmissionPlant, (c) 2024 Darmstadt Graphics Group GmbH, CC BY 4.0, changes by Eric Chadwick, original by Rico Cilliers (CC0). Simplified for this game.
+Wood and floor surfaces, room light: Poly Haven, CC0.

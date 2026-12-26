@@ -1,0 +1,33 @@
+{
+  "name": "El Agzakhana الأجزخانة",
+  "short_name": "El Agzakhana",
+  "description": "A 3D pharmacy training game, in English and Arabic",
+  "start_url": "play/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#1b3a9c",
+  "theme_color": "#1b3a9c",
+  "categories": [
+    "games",
+    "education",
+    "medical"
+  ],
+  "icons": [
+    {
+      "src": "site/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "site/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "site/img/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
