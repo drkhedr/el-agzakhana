@@ -1,5 +1,5 @@
 // Talks to the leaderboard server (worker/) on the game's own website. A copy of the game shown inside claude.ai has no such server.
-export const SITE = 'https://el-agzakhana.drkhedr.workers.dev/';
+export const SITE = 'https://game.drkhedr.com/';
 export const ONLINE = !window.claude && /^https?:$/.test(location.protocol);
 
 async function call(method, path, { player, body } = {}) {

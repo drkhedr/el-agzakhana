@@ -34,7 +34,7 @@ The site runs on Cloudflare Workers. `wrangler.jsonc` tells Cloudflare to publis
 
 If the project in Cloudflare is not called `el-agzakhana`, change `name` in `wrangler.jsonc` to match it.
 
-Live at <https://el-agzakhana.drkhedr.workers.dev/>. If the site moves, change this address in `public/index.html`, `public/ar/index.html`, `public/play/index.html` and `public/play/data.js` (`site`), so link previews and the game's links keep working.
+Live at <https://game.drkhedr.com/>. The first address, <https://el-agzakhana.drkhedr.workers.dev/>, still works and shows the same site and leaderboard. If the site moves, change the address in `public/index.html`, `public/ar/index.html`, `public/play/index.html`, `public/play/data.js` (`site`) and `public/play/board.js` (`SITE`), so link previews and the game's links keep working.
 
 ## Change log
 
