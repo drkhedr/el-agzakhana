@@ -19,14 +19,14 @@ Developed by [drkhedr.com](https://drkhedr.com).
 | `public/play/` | The game (`data.js` holds the medicines, cases and all text) |
 | `public/site/` | Styles, fonts and pictures of the landing page |
 | `public/inbox/` | Private page where the developer reads players’ messages |
-| `worker/` | The small server part: stores feature requests and bug reports |
+| `worker/` | The small server part: stores feature requests, bug reports and the leaderboard |
 | `brand/` | Brand guide, logos, app icons and social pictures. Not published with the site. |
 
 There is no build step.
 
 ## Publish on Cloudflare
 
-The site runs on Cloudflare Workers. `wrangler.jsonc` tells Cloudflare to publish `public/`, to send `/api/*` to `worker/`, and to create the storage for messages. Nothing has to be set up in the dashboard.
+The site runs on Cloudflare Workers. `wrangler.jsonc` tells Cloudflare to publish `public/`, to send `/api/*` to `worker/`, and to create the storage for messages and the leaderboard. Nothing has to be set up in the dashboard.
 
 1. In the Cloudflare dashboard, open **Workers & Pages**, choose **Create application** and import this GitHub repository.
 2. Keep the settings Cloudflare suggests: build command empty, deploy command `npx wrangler deploy`, root directory `/`.
@@ -56,7 +56,15 @@ key=$(openssl rand -hex 32); echo "$key"; printf %s "$key" | sha256sum
 npx wrangler dev
 ```
 
-Then open the address it prints. This runs the form too, with its own local storage. Opening `public/` with any static file server also works, without the form.
+Then open the address it prints. This runs the form and the leaderboard too, with their own local storage. Opening `public/` with any static file server also works, without them.
+
+## Leaderboard
+
+- The browser sends what was sold, not a total. The server works the total out from `public/play/data.js` and counts only the right medicine in the right quantity. It also checks that the shift took a believable time. Someone determined could still send a made-up but possible shift.
+- It keeps each player's best shift for each level, up to 200 players a level: the name, the total, the time and a random number that marks the player's browser. Nothing is sent until the player presses the post button, apart from a request for a start time when a shift begins.
+- **To remove an offensive name**, add it to `ANY` or `WORD` in `public/play/names.js` and push. It stops showing when the site updates.
+- When you change prices or cases, scores already posted stay as they are.
+- If the leaderboard is down or over the free plan's daily limit, the game and the website keep working.
 
 ## Credits
 
